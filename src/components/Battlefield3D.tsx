@@ -245,12 +245,7 @@ export const Battlefield3D = forwardRef<Battlefield3DHandle, Battlefield3DProps>
       const bounds =
         targetMode === 'overview'
           ? { min_lat: 16.05, max_lat: 21.45, min_lng: 104.55, max_lng: 108.55 }
-          : stateRef.current.snapshot.active_event.tactical_focus_bounds ?? {
-              min_lat: 20.12,
-              max_lat: 21.08,
-              min_lng: 105.62,
-              max_lng: 106.06,
-            };
+          : { min_lat: 20.12, max_lat: 21.08, min_lng: 105.62, max_lng: 106.06 };
       const canvas = canvasRef.current;
       const aspect = canvas
         ? Math.max(0.75, canvas.clientWidth / Math.max(1, canvas.clientHeight))
@@ -270,9 +265,9 @@ export const Battlefield3D = forwardRef<Battlefield3DHandle, Battlefield3DProps>
       const cam = cameraRef.current;
       cam.targetPanX = pt.x - centerX;
       cam.targetPanY = pt.y - centerY;
-      const desiredWorldWidth = locId === 'thang_long' ? 24 : 28;
+      const desiredWorldWidth = locId === 'thang_long' ? 32 : 38;
       cam.targetZoom =
-        targetMode === 'tactical' ? clamp(vb.w / desiredWorldWidth, 1.35, 3.8) : 2.5;
+        targetMode === 'tactical' ? clamp(vb.w / desiredWorldWidth, 1.35, 3.2) : 2.5;
       setActiveFocusId(locId);
       syncZoomReadout(cam.targetZoom);
       redrawRef.current();
@@ -358,12 +353,7 @@ export const Battlefield3D = forwardRef<Battlefield3DHandle, Battlefield3DProps>
         const bounds =
           mode === 'overview'
             ? { min_lat: 16.05, max_lat: 21.45, min_lng: 104.55, max_lng: 108.55 }
-            : snap.active_event.tactical_focus_bounds ?? {
-                min_lat: 20.12,
-                max_lat: 21.08,
-                min_lng: 105.62,
-                max_lng: 106.06,
-              };
+            : { min_lat: 20.12, max_lat: 21.08, min_lng: 105.62, max_lng: 106.06 };
 
         const aspect = Math.max(0.75, width / Math.max(1, height));
         const targetVb = boundsToViewBox(

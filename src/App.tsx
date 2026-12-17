@@ -61,16 +61,6 @@ export default function App() {
     [snapshot.active_event.event_id]
   );
 
-  // Track previous event recommended_scale so crossing Phase I <-> Phase II adapts map scale smoothly
-  const prevRecommendedScaleRef = useRef<MapScaleMode>(snapshot.active_event.recommended_scale);
-  useEffect(() => {
-    const rec = snapshot.active_event.recommended_scale;
-    if (rec !== prevRecommendedScaleRef.current) {
-      prevRecommendedScaleRef.current = rec;
-      setScaleMode(rec);
-    }
-  }, [snapshot.active_event.recommended_scale]);
-
   // Single authoritative simulation clock loop (strictly frozen when isPlaying === false)
   useEffect(() => {
     if (!isPlaying) return;

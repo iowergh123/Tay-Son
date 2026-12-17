@@ -110,9 +110,15 @@ export const CampaignMap: React.FC<CampaignMapProps> = ({
         stageAspect
       );
     }
-    const b = snapshot.active_event.tactical_focus_bounds ?? DEFAULT_TACTICAL_BOUNDS;
-    return boundsToViewBox(b.min_lat, b.max_lat, b.min_lng, b.max_lng, 4.5, stageAspect);
-  }, [scaleMode, snapshot.active_event.tactical_focus_bounds, stageAspect]);
+    return boundsToViewBox(
+      DEFAULT_TACTICAL_BOUNDS.min_lat,
+      DEFAULT_TACTICAL_BOUNDS.max_lat,
+      DEFAULT_TACTICAL_BOUNDS.min_lng,
+      DEFAULT_TACTICAL_BOUNDS.max_lng,
+      4.5,
+      stageAspect
+    );
+  }, [scaleMode, stageAspect]);
 
   const [viewBox, setViewBox] = useState<ViewBoxRect>(baseViewBox);
   const viewBoxRef = useRef<ViewBoxRect>(baseViewBox);

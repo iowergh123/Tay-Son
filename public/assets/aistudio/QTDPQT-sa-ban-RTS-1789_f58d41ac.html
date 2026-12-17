@@ -1,0 +1,1150 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#142b42">
+<title>Quang Trung 1789 | Lược đồ tác chiến</title>
+<style>
+:root{
+  --night:#211b16;--night2:#30271f;--paper:#eadfc9;--paper2:#f7efdf;--paper3:#fff8e9;
+  --ink:#30291f;--muted:#756955;--line:#c7b797;--red:#c92f2b;--red2:#8f2925;
+  --blue:#285e91;--blue2:#173f65;--orange:#d65b16;--gold:#bf8732;--green:#617c54;
+  --shadow:0 18px 48px rgba(0,0,0,.28);--radius:15px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--night);color:var(--ink);font-family:Arial,Helvetica,sans-serif}
+body{height:100vh;overflow:hidden;background:radial-gradient(ellipse at 20% 0%,#66513a 0,#30271f 48%,#191511 100%)}
+button,input{font:inherit}button{cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid #e8bd68;outline-offset:3px}
+.app{height:100dvh;min-height:650px;max-width:2400px;margin:auto;padding:13px 16px 12px;display:flex;flex-direction:column;gap:11px}
+.masthead{display:flex;align-items:center;justify-content:space-between;gap:18px;min-height:66px;color:#f7ecd8;flex:none}
+.brand{display:flex;align-items:center;gap:14px;min-width:0}
+.seal{width:52px;height:52px;display:grid;place-items:center;border:2px solid #c89d58;border-radius:50%;color:#edc477;font-size:27px;box-shadow:inset 0 0 0 4px #c89d581f;flex:none}
+.eyebrow{font-size:11px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:#dab878;margin-bottom:4px}
+h1{font:700 clamp(22px,2.1vw,36px)/1.05 Georgia,serif;letter-spacing:.015em;margin:0;color:#fff4df}
+.subtitle{font-size:12px;letter-spacing:.12em;color:#cbb99b;margin-top:6px}
+.head-tools{display:flex;gap:8px;align-items:center;flex:none}
+.head-chip{padding:9px 13px;border:1px solid #c4a46c66;border-radius:99px;color:#f0dfc0;font-size:12px;white-space:nowrap}
+.head-chip strong{color:#f4c775}
+.tool-btn{border:1px solid #927447;background:#3b3024;color:#f8e7c9;border-radius:8px;padding:10px 13px;font-size:12px;font-weight:800;letter-spacing:.035em;white-space:nowrap;transition:.18s}
+.tool-btn:hover{background:#55432e;border-color:#d6b36f}
+.tool-btn.active{background:#d4ad68;color:#302519;border-color:#e4c27f}
+.workspace{display:grid;grid-template-columns:minmax(0,2.12fr) minmax(385px,.98fr);gap:13px;flex:1;min-height:0}
+.map-panel,.side-panel{border:1px solid #d0b78277;border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);min-height:0}
+.map-panel{display:flex;flex-direction:column;background:var(--paper);position:relative}
+.map-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 13px;background:linear-gradient(100deg,#382d22,#51402b);color:#f8ead0;flex:none;min-height:58px}
+.map-title-wrap{display:flex;align-items:center;gap:10px;min-width:0}
+.live-dot{width:10px;height:10px;border-radius:50%;background:#dfb76f;box-shadow:0 0 0 5px #dfb76f20,0 0 13px #dfb76f;flex:none}
+.map-title{font-size:14px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.map-subtitle{font-size:11px;color:#d4c2a2;margin-top:3px}
+.map-actions{display:flex;align-items:center;justify-content:flex-end;gap:6px;flex-wrap:wrap}
+.map-actions .tool-btn{padding:8px 10px;font-size:11px}
+.map-stage{position:relative;flex:1;min-height:0;overflow:hidden;background:#e9dec8}
+#battleMap{display:block;width:100%;height:100%;min-height:430px;background:#e9dec8;touch-action:none;cursor:grab}
+#battleMap.panning{cursor:grabbing}
+.map-watermark{position:absolute;right:19px;top:13px;font-size:12px;font-weight:900;letter-spacing:.14em;color:#796847;pointer-events:none;text-align:center}
+.map-watermark strong{display:block;font:700 34px/1 Georgia,serif;color:#997b4b}
+.map-note{position:absolute;left:15px;bottom:13px;max-width:min(520px,60%);padding:8px 11px;border:1px solid #a58b604d;border-radius:7px;background:#fff7e8e8;color:#62543e;font-size:11px;line-height:1.35;pointer-events:none}
+.map-toast{position:absolute;left:50%;top:18px;transform:translate(-50%,-8px);opacity:0;pointer-events:none;padding:10px 15px;border-radius:99px;background:#2e261e;color:#f6e8cd;font-size:13px;font-weight:700;box-shadow:0 8px 25px #0004;transition:.2s;z-index:3}
+.map-toast.show{opacity:1;transform:translate(-50%,0)}
+.legend{display:flex;align-items:center;gap:15px;flex-wrap:wrap;padding:10px 15px;background:#f4ead6;border-top:1px solid #c9b994;flex:none;min-height:54px}
+.legend-title{font-size:11px;text-transform:uppercase;letter-spacing:.14em;font-weight:900;color:#78694f;margin-right:2px}
+.legend-item{display:flex;align-items:center;gap:7px;font-size:12px;color:#594d3d;white-space:nowrap}
+.legend-line{width:31px;height:0;border-top:4px solid var(--red);position:relative}
+.legend-line:after{content:"";position:absolute;right:-1px;top:-6px;border-left:8px solid var(--red);border-top:5px solid transparent;border-bottom:5px solid transparent}
+.legend-enemy{width:14px;height:14px;border:2px solid #153b5b;background:#316a9c;border-radius:2px;position:relative}.legend-enemy:after{content:"";position:absolute;left:3px;top:-6px;height:19px;border-left:2px solid #153b5b}
+.legend-line.retreat{border-top:3px dashed #887b69}.legend-line.retreat:after{border-left-color:#887b69}
+.legend-line.ambush{border-top:4px solid var(--orange)}.legend-line.ambush:after{border-left-color:var(--orange)}
+.legend-line.feint{border-top:4px dotted #3879be}.legend-line.feint:after{border-left-color:#3879be}
+.legend-diamond{height:13px;width:13px;background:#e9c98f;border:2px solid #745238;transform:rotate(45deg)}
+.legend-diamond.fallen{background:#a7432e;border-color:#6f291f}
+.side-panel{background:var(--paper2);display:flex;flex-direction:column;overflow:hidden}
+.side-head{position:relative;padding:18px 21px 17px;background:linear-gradient(135deg,#443528,#2a231c);color:#f7ead2;flex:none;overflow:hidden}
+.side-head:after{content:"";position:absolute;right:-65px;top:-110px;width:220px;height:220px;border:1px solid #d3b2762d;border-radius:50%;box-shadow:0 0 0 17px #d3b2760c,0 0 0 37px #d3b27608}
+.step-line{display:flex;justify-content:space-between;gap:10px;align-items:center;position:relative;z-index:1;color:#e2c18c;font-size:11px;font-weight:900;letter-spacing:.14em;text-transform:uppercase}
+.step-pill{border:1px solid #c5a56c77;border-radius:99px;padding:6px 10px;color:#f3dba9;white-space:nowrap}
+.event-time{font:italic 17px Georgia,serif;color:#e5c998;margin:14px 0 7px;position:relative;z-index:1}
+h2{font:700 clamp(24px,2vw,34px)/1.08 Georgia,serif;color:#fff4df;margin:0;position:relative;z-index:1;max-width:96%}
+.location{font-size:13px;line-height:1.35;color:#d7c7aa;margin-top:10px;position:relative;z-index:1}
+.side-scroll{padding:16px 19px 20px;overflow:auto;min-height:0;flex:1;display:flex;flex-direction:column;gap:15px;scrollbar-width:thin;scrollbar-color:#b5a17a transparent}
+.kicker{font-size:11px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:#887451;margin-bottom:7px}
+.strategy-card{background:linear-gradient(110deg,#f0e0bd,#fbf4e5);border:1px solid #d1b88c;border-left:5px solid #b78237;border-radius:10px;padding:13px 15px}
+.strategy-title{font:700 19px/1.2 Georgia,serif;color:#594026}
+.route-text,.analysis-text,.narration{font-size:15px;line-height:1.52;color:#463d31;margin:0}
+.analysis-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.analysis-tile{padding:11px 12px;border:1px solid #d8c9ab;border-radius:9px;background:#fbf5e8;min-width:0}
+.analysis-tile strong{display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#8b7148;margin-bottom:5px}
+.analysis-tile span{display:block;font-size:13px;line-height:1.4;color:#514738}
+.narration-block{padding:13px 14px;background:#fff9eb;border:1px solid #d6c7a9;border-radius:10px}
+.opponent-card{display:none;padding:13px 14px;border:1px solid #9eb3c6;border-left:5px solid var(--blue);border-radius:10px;background:#e9f0f5}
+.opponent-card.show{display:block;animation:fadeIn .24s ease}
+.opponent-card .kicker{color:#355b7c}
+.opponent-card p{font-size:14px;line-height:1.48;color:#2d465d;margin:0}
+.force-card{border:1px solid #d2c0a0;background:#f6eddb;border-radius:10px;padding:12px 13px}
+.force-heading{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:9px}
+.force-heading .kicker{margin:0}
+.force-mini-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.force-mini{border:1px solid #d8c7a7;border-radius:7px;padding:9px 8px;background:#fff7e8;text-align:left;color:#504434;min-width:0}
+.force-mini strong{display:block;font-size:12px;margin-bottom:4px}
+.force-mini span{display:block;font-size:11px;line-height:1.35;color:#6b5a43}
+.force-mini.main{border-top:4px solid var(--red)}.force-mini.bao{border-top:4px solid var(--orange)}.force-mini.long{border-top:4px solid #7e4432}
+.question-card{display:none;padding:14px;border:1px solid #c8a66b;border-radius:10px;background:#f1e3c6}
+.question-card.show{display:block;animation:fadeIn .25s ease}
+.question-title{font:700 16px/1.35 Georgia,serif;color:#493824;margin-bottom:9px}
+.choice{width:100%;display:flex;gap:10px;align-items:flex-start;text-align:left;padding:10px 11px;margin-top:7px;border:1px solid #cfb990;border-radius:8px;background:#fff8e9;color:#514532;font-size:13px;line-height:1.4}
+.choice:hover{border-color:#a17b42;background:#fffdf5}.choice .letter{display:grid;place-items:center;width:23px;height:23px;border-radius:50%;background:#e7d5af;color:#624b2a;font-weight:900;flex:none}
+.choice.selected{box-shadow:inset 0 0 0 1px #a77b36}.choice.correct{background:#e8efdf;border-color:#71905e}.choice.wrong{background:#f2e1d8;border-color:#b8755c}
+.answer-note{display:none;padding-top:10px;margin-top:10px;border-top:1px dashed #bda77b;font-size:13px;line-height:1.48;color:#4e4536}.answer-note.show{display:block}
+.final-card{display:none;padding:15px;border-radius:11px;background:#2f4936;color:#f4efd9;border:1px solid #79906b}
+.final-card.show{display:block;animation:fadeIn .3s ease}.final-card h3{font:700 19px Georgia,serif;margin:0 0 9px;color:#f8eac2}.final-card ol{margin:0;padding-left:20px;font-size:13px;line-height:1.55;color:#f0e8d3}
+.timeline-block{border-top:1px solid #d4c4a4;padding-top:13px}
+.timeline-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:9px}.timeline-head .kicker{margin:0}.timeline-head span{font-size:11px;color:#8a7b63}
+.timeline-list{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.time-dot{min-height:37px;border:1px solid #c9b995;border-radius:7px;background:#f1e6d1;color:#776849;font-size:13px;font-weight:900;position:relative;transition:.16s}
+.time-dot:hover{background:#e8d7b6;border-color:#a88b58}.time-dot.active{background:#a14330;border-color:#873524;color:#fff2dd;box-shadow:0 3px 8px #69301c38}.time-dot.done:not(.active):after{content:"";position:absolute;right:5px;top:5px;width:5px;height:5px;border-radius:50%;background:#6f8a5d}
+.transport{flex:none;padding:11px 15px 10px;background:#2c241d;border:1px solid #d0b78277;border-radius:12px;box-shadow:0 10px 30px #0005;color:#f5e7ca}
+.transport-top{display:flex;align-items:center;gap:10px}
+.nav-btn,.play-btn{border:1px solid #90764d;background:#413528;color:#f5e5c6;border-radius:8px;padding:11px 16px;font-size:13px;font-weight:900;letter-spacing:.05em;white-space:nowrap;transition:.15s}
+.nav-btn:hover,.play-btn:hover{background:#59452d;border-color:#cfaa66}.nav-btn:disabled{opacity:.35;cursor:not-allowed}
+.play-btn{background:#c99d55;color:#2e2418;border-color:#dfbb77;min-width:132px}.play-btn:hover{background:#dfb86f}
+.range-wrap{display:flex;align-items:center;gap:11px;flex:1;min-width:100px}input[type=range]{width:100%;accent-color:#d7aa60;cursor:pointer}.range-value{font-size:13px;font-weight:900;color:#e1bd7b;min-width:55px;text-align:right;font-variant-numeric:tabular-nums}
+.progress-track{height:5px;margin-top:9px;background:#5e4c36;border-radius:99px;overflow:hidden}.progress-fill{width:8.333%;height:100%;background:linear-gradient(90deg,#d2a154,#f0d08b);transition:width .3s ease}
+.transport-bottom{display:flex;justify-content:space-between;gap:12px;margin-top:8px;color:#c7b797;font-size:11px}.keyboard-hint kbd{font:700 10px Arial,sans-serif;border:1px solid #907d5c;border-radius:4px;padding:2px 5px;color:#f3dfb6;background:#423628}
+.footer{display:flex;justify-content:space-between;gap:14px;color:#bfae8e;font-size:10px;letter-spacing:.07em;flex:none}.footer strong{color:#e2c68e}
+/* SVG map styles */
+.map-bg{fill:#e9dec8}.paper-dots{fill:url(#paperDots);opacity:.75}.terrain{fill:none;stroke:#baa57c;stroke-width:1.7;opacity:.48}.terrain-heavy{fill:none;stroke:#a98e62;stroke-width:2.4;opacity:.36}.river{fill:none;stroke:#8db2b5;stroke-width:20;stroke-linecap:round;opacity:.68}.river-edge{fill:none;stroke:#648f99;stroke-width:2;stroke-dasharray:3 10;opacity:.65}.road{fill:none;stroke:#a97c4f;stroke-width:5;stroke-dasharray:13 8;opacity:.6}.road-edge{fill:none;stroke:#f7edda;stroke-width:1.6;stroke-dasharray:13 8;opacity:.7}
+.terrain-label{font:900 18px Arial,sans-serif;letter-spacing:.18em;fill:#9c8660;opacity:.78}.river-label{font:italic 18px Georgia,serif;fill:#547b83;paint-order:stroke;stroke:#e9dec8;stroke-width:5px}.road-label{font:700 15px Arial,sans-serif;fill:#876742;paint-order:stroke;stroke:#e9dec8;stroke-width:5px}.map-region{font:900 15px Arial,sans-serif;letter-spacing:.18em;fill:#927b55;opacity:.8}
+.place .halo{fill:#fff0d1;stroke:#795b39;stroke-width:2.5}.place .core{fill:#a1432f}.place .place-name{font:900 20px Arial,sans-serif;fill:#3e3326;paint-order:stroke;stroke:#f5ead4;stroke-width:6px;stroke-linejoin:round}.place .place-sub{font:italic 16px Georgia,serif;fill:#756348;paint-order:stroke;stroke:#f5ead4;stroke-width:5px}.place.city .halo{stroke:#543e2a;stroke-width:3.5;fill:#f6e7c9}.place.city .core{fill:#8e3527}
+.route{opacity:0;pointer-events:none}.route.visible{opacity:1}.route .trace{fill:none;stroke-width:7;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1}.route.red .trace{stroke:var(--red);marker-end:url(#arrowRed)}.route.retreat .trace{stroke:#877a69;stroke-width:6;stroke-dasharray:13 9;marker-end:url(#arrowGrey)}.route.encircle .trace{stroke:var(--orange);stroke-width:6;marker-end:url(#arrowOrange)}.route.feint .trace{stroke:#337bc2;stroke-width:6;stroke-dasharray:3 12;marker-end:url(#arrowBlue)}.route.force-bao .trace{stroke:#d36a20;marker-end:url(#arrowOrange)}.route.force-long .trace{stroke:#7f4131;marker-end:url(#arrowRedDark)}.route.enemy-route .trace{stroke:var(--blue);stroke-width:6;stroke-dasharray:12 8;marker-end:url(#arrowBlue)}
+.route.past .trace{stroke-dashoffset:0}.route.active .trace{animation:drawRoute 1.45s ease-out forwards;filter:drop-shadow(0 1px 2px #4c2e1c66)}@keyframes drawRoute{to{stroke-dashoffset:0}}
+.route-label{font:900 16px Arial,sans-serif;fill:#543b2b;paint-order:stroke;stroke:#f7ecd8;stroke-width:6px;stroke-linejoin:round}.route-label.blue{fill:#214c72}.route-label.orange{fill:#a54a16}
+.fort{transition:opacity .25s}.fort .shape{fill:#e5c58d;stroke:#735033;stroke-width:3}.fort .core{fill:#805535}.fort.burnt .shape{fill:#a94430;stroke:#6d291f}.fort.burnt .core{fill:#f4c27b}.fort .smoke{opacity:0;fill:#51483c}.fort.burnt .smoke{opacity:.6;animation:smoke 2.1s ease-in-out infinite alternate}@keyframes smoke{to{transform:translateY(-8px);opacity:.2}}
+.fort-label{font:900 17px Arial,sans-serif;fill:#503a28;paint-order:stroke;stroke:#f6ead4;stroke-width:5px}.special-zone{fill:#e85d04;fill-opacity:.08;stroke:#e85d04;stroke-width:4;stroke-dasharray:12 8;opacity:0}.special-zone.show{opacity:1;animation:zonePulse 2.2s ease-in-out infinite}@keyframes zonePulse{50%{fill-opacity:.22;stroke-width:5}}
+.enemy-layer .enemy-unit{transition:opacity .25s}.enemy-flag{fill:#316a9c;stroke:#153b5b;stroke-width:2}.enemy-label{font:900 16px Arial,sans-serif;fill:#214c72;paint-order:stroke;stroke:#f5ecd9;stroke-width:5px}.enemy-emphasis{fill:#2e72a4;fill-opacity:.09;stroke:#2e72a4;stroke-width:3;stroke-dasharray:10 8;opacity:.5}.enemy-hidden{display:none}
+.friendly-unit circle{fill:#bb342d;stroke:#fff0d4;stroke-width:3}.friendly-unit text{font:900 15px Arial,sans-serif;fill:#fff4df;text-anchor:middle;dominant-baseline:middle}.friendly-label{font:900 15px Arial,sans-serif;fill:#8f2b27;paint-order:stroke;stroke:#f7ecd8;stroke-width:5px}
+.cut-icon{opacity:0;transition:opacity .25s}.cut-icon.show{opacity:1}.cut-icon circle{fill:#fff0d1;stroke:#a7462e;stroke-width:3}.cut-icon path{stroke:#a7462e;stroke-width:4;stroke-linecap:round}
+.bridge-line{stroke:#75573a;stroke-width:10;stroke-linecap:round}.bridge-plank{stroke:#e5c996;stroke-width:3}.bridge-broken{opacity:0}.bridge-broken.show{opacity:1}.bridge-broken path{stroke:#963b2a;stroke-width:6;stroke-linecap:round;fill:none}
+.callout{fill:#fff5e1;stroke:#ae8a55;stroke-width:2}.callout-text{font:900 15px Arial,sans-serif;fill:#54402b}.north{font:900 21px Georgia,serif;fill:#8d7144}
+.final-stamp{opacity:0;transition:opacity .4s}.final-stamp.show{opacity:1}.final-stamp rect{fill:#f1dfbd;fill-opacity:.9;stroke:#9d3c2d;stroke-width:5}.final-stamp text{font:900 27px Georgia,serif;fill:#8f3027;letter-spacing:.12em}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.app.map-focus .masthead,.app.map-focus .side-panel,.app.map-focus .footer{display:none}.app.map-focus{padding:8px}.app.map-focus .workspace{display:block}.app.map-focus .map-panel{position:fixed;inset:8px 8px 82px;z-index:50;border-radius:12px}.app.map-focus .transport{position:fixed;z-index:51;left:8px;right:8px;bottom:8px}.app.map-focus .map-toolbar{min-height:62px}.app.map-focus #battleMap{min-height:0}
+.app.presentation .masthead{min-height:52px}.app.presentation h1{font-size:clamp(24px,2.5vw,40px)}.app.presentation .workspace{grid-template-columns:minmax(0,2.2fr) minmax(410px,.9fr)}.app.presentation .route-text,.app.presentation .analysis-text,.app.presentation .narration{font-size:16px}.app.presentation .side-head{padding:20px 22px}.app.presentation .side-scroll{gap:17px}
+@media(min-width:1700px){.app{padding:17px 22px 14px;gap:13px}.workspace{grid-template-columns:minmax(0,2.18fr) minmax(450px,.95fr);gap:16px}.side-scroll{padding:20px 23px 24px;gap:18px}.side-head{padding:22px 24px}.strategy-title{font-size:22px}.route-text,.analysis-text,.narration{font-size:17px}.analysis-tile span{font-size:14px}.map-toolbar{padding:12px 17px}.legend{padding:12px 18px}.legend-item{font-size:13px}}
+@media(max-width:1100px){body{height:auto;overflow:auto}.app{height:auto;min-height:100dvh;padding:10px}.workspace{grid-template-columns:1fr;grid-template-rows:minmax(500px,64vh) auto}.side-panel{min-height:650px}.map-panel{min-height:520px}.transport{position:sticky;bottom:5px;z-index:10}.head-tools .head-chip{display:none}}
+@media(max-width:680px){.app{padding:7px;gap:8px}.masthead{min-height:48px}.seal{width:39px;height:39px;font-size:20px}.eyebrow{font-size:9px}.subtitle{font-size:9px;letter-spacing:.05em}.head-tools .tool-btn{font-size:10px;padding:8px}.workspace{grid-template-rows:minmax(430px,57vh) auto}.map-toolbar{align-items:flex-start;flex-direction:column;padding:9px}.map-actions{justify-content:flex-start}.map-title{font-size:12px}.map-actions .tool-btn{font-size:10px;padding:7px}.map-stage #battleMap{min-height:360px}.legend{gap:9px;padding:9px}.legend-item{font-size:10px}.legend-title{font-size:10px}.side-head{padding:15px}.side-scroll{padding:13px;gap:13px}.side-panel{min-height:630px}.step-line{font-size:9px}.event-time{font-size:15px}h2{font-size:24px}.route-text,.analysis-text,.narration{font-size:14px}.force-mini-grid{grid-template-columns:1fr}.force-mini{display:grid;grid-template-columns:110px 1fr;gap:6px}.analysis-grid{grid-template-columns:1fr 1fr}.transport{padding:9px}.transport-top{gap:5px}.nav-btn,.play-btn{padding:10px 8px;font-size:10px}.play-btn{min-width:93px}.range-wrap{gap:5px}.range-value{font-size:10px;min-width:43px}.transport-bottom{font-size:9px}.keyboard-hint{display:none}.footer{font-size:8px;flex-direction:column;gap:4px}.map-note{font-size:9px;max-width:72%}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+/* ===== REDESIGN 3.0 · CLEAN COMMAND MAP ===== */
+:root{
+  --night:#142b42;--night2:#1d3b57;--paper:#f3f6f8;--paper2:#ffffff;--paper3:#f7fafc;
+  --ink:#172b3f;--muted:#647789;--line:#d6e0e8;--red:#c92f3a;--red2:#992a35;
+  --blue:#24689a;--blue2:#174d76;--orange:#d97732;--gold:#bd8a3b;--green:#4e806b;
+  --shadow:0 12px 34px rgba(24,49,72,.10);--radius:13px;
+}
+html,body{background:#e8eef3;color:#172b3f;font-family:"Segoe UI",Arial,"Noto Sans",sans-serif}
+body{background:linear-gradient(145deg,#eef3f7 0%,#e5edf3 100%)}
+.app{padding:12px 15px 10px;gap:10px}
+.masthead{color:#18344e;min-height:60px}
+.seal{border-color:#6f91aa;color:#2c648d;box-shadow:inset 0 0 0 4px #2c648d12}
+.eyebrow{color:#587993;letter-spacing:.16em}
+h1{font-family:"Segoe UI",Arial,sans-serif;color:#17324b;font-weight:800;letter-spacing:-.025em}
+.subtitle{color:#647d91;letter-spacing:.07em}
+.head-chip{border-color:#b9cbd8;color:#49657c;background:#f8fbfd}
+.head-chip strong{color:#1c628e}
+.tool-btn{border:1px solid #9fb5c7;background:#254761;color:#f6fbff;border-radius:7px}
+.tool-btn:hover{background:#315d7b;border-color:#6f91aa}
+.tool-btn.active{background:#dceaf3;color:#174a6e;border-color:#7ca4bf}
+.workspace{grid-template-columns:minmax(0,2.9fr) minmax(310px,.88fr);gap:12px}
+.map-panel,.side-panel{border:1px solid #d3dee7;box-shadow:0 10px 30px rgba(31,61,86,.09)}
+.map-panel{background:#f3f6f8}
+.map-toolbar{background:#193a55;color:#f3f8fc;border-bottom:1px solid #294e6c}
+.map-subtitle{color:#c1d4e2}
+.map-stage,#battleMap{background:#f1f5f7}
+.map-watermark{color:#5e7d94}.map-watermark strong{color:#416d8a}
+.map-note{background:#f9fcfeeF;border-color:#ccdae4;color:#61788a;font-size:11px}
+.map-toast{background:#18364f;color:#f5fbff}
+.legend{background:#eaf1f5;border-top:1px solid #d2dfe8}
+.legend-title{color:#57758d}.legend-item{color:#344f65}
+.legend-line{border-top-color:#c92f3a}.legend-line:after{border-left-color:#c92f3a}
+.legend-line.bao{border-top:4px solid #d97732}.legend-line.bao:after{border-left-color:#d97732}
+.legend-line.long{border-top:4px solid #784a60}.legend-line.long:after{border-left-color:#784a60}
+.legend-line.retreat{border-top-color:#7d8d99}.legend-line.retreat:after{border-left-color:#7d8d99}
+.legend-line.ambush{border-top-color:#d97732}.legend-line.ambush:after{border-left-color:#d97732}
+.legend-line.feint{border-top-color:#287db2}.legend-line.feint:after{border-left-color:#287db2}
+.side-panel{background:#fff}
+.side-head{background:#193a55;color:#f7fbff;padding:17px 18px 15px}
+.side-head:after{border-color:#c5d9e626;box-shadow:0 0 0 17px #c5d9e610,0 0 0 37px #c5d9e608}
+.step-line{color:#bdd3e2;letter-spacing:.09em}
+.step-pill{border-color:#7898af;color:#f3f8fc}
+.event-time{font:700 15px/1.3 "Segoe UI",Arial,sans-serif;color:#c4d9e8;margin:10px 0 6px}
+h2{font:750 clamp(22px,1.8vw,30px)/1.12 "Segoe UI",Arial,sans-serif;color:#fff;margin:0}
+.location{font-size:13px;color:#d6e3ec;margin-top:8px}
+.side-scroll{padding:13px 15px 16px;gap:11px;scrollbar-color:#b6c7d3 transparent}
+.kicker{font-size:10px;color:#647f94;letter-spacing:.11em;margin-bottom:5px}
+.strategy-card{background:#eef5f9;border:1px solid #d2e0e9;border-left:4px solid #3d769b;border-radius:8px;padding:10px 12px}
+.strategy-title{font:700 15px/1.3 "Segoe UI",Arial,sans-serif;color:#244a66}
+.route-analysis,.deep-analysis{display:none!important}
+.narration-block{padding:12px 13px;background:#f7fafc;border:1px solid #d8e3eb;border-radius:8px}
+.narration-block .kicker{color:#416e8b}
+.route-text,.analysis-text,.narration{font:500 15px/1.48 "Segoe UI",Arial,sans-serif;color:#24394b;margin:0}
+.opponent-card{border-color:#aac2d3;border-left-color:#286b98;background:#eff6fa;border-radius:8px}
+.opponent-card .kicker{color:#2b6389}.opponent-card p{font:500 14px/1.45 "Segoe UI",Arial,sans-serif;color:#294a62}
+.force-card{border-color:#d5e1e9;background:#f5f9fb;border-radius:8px;padding:10px}
+.force-mini-grid{gap:6px}.force-mini{border-color:#d6e2e9;background:#fff;border-radius:7px;color:#244055;padding:8px 7px}
+.force-mini strong{font-size:11px}.force-mini span{font-size:10px;line-height:1.3;color:#587084}
+.force-mini.main{border-top-color:#c92f3a}.force-mini.bao{border-top-color:#d97732}.force-mini.long{border-top-color:#784a60}
+.question-card{border-color:#d7c28c;background:#fff9eb;border-radius:8px}
+.question-title{font:700 15px/1.35 "Segoe UI",Arial,sans-serif;color:#4d432b}
+.choice{font:500 12px/1.38 "Segoe UI",Arial,sans-serif;border-color:#e0d4b9;background:#fffdf7;color:#4d493e}
+.answer-note{font:500 12px/1.45 "Segoe UI",Arial,sans-serif}
+.final-card{background:#193a55}
+.final-card h3{font:700 17px "Segoe UI",Arial,sans-serif}.final-card ol{font:500 12px/1.5 "Segoe UI",Arial,sans-serif}
+.timeline-block{border-top:1px solid #dce5eb;padding-top:10px}
+.timeline-head span{color:#71879a}
+.time-dot{min-height:34px;border-color:#d0dce5;background:#f2f6f9;color:#536e83;border-radius:6px;font-family:"Segoe UI",Arial,sans-serif}
+.time-dot:hover{background:#e2edf4;border-color:#90aec2}.time-dot.active{background:#b52e39;border-color:#9b2630;color:white;box-shadow:none}
+.transport{background:#193a55;border:1px solid #b9cbd8;box-shadow:0 8px 24px rgba(24,49,72,.14);color:#f4f8fb}
+.nav-btn,.play-btn{font-family:"Segoe UI",Arial,sans-serif;border:1px solid #66869e;background:#294e68;color:#f4f8fb;border-radius:7px}
+.nav-btn:hover,.play-btn:hover{background:#35627f;border-color:#a5c1d3}
+.play-btn{background:#dceaf3;color:#183c56;border-color:#c1d7e5}
+.play-btn:hover{background:#e9f3f8}
+input[type=range]{accent-color:#d0e2ee}
+.range-value{color:#d7e7f1}.progress-track{background:#44627a}.progress-fill{background:linear-gradient(90deg,#6ea3c4,#d2e6f2)}
+.transport-bottom{color:#c1d3df}.keyboard-hint kbd{border-color:#718ca1;color:#eff7fb;background:#294b63}
+.footer{color:#627b8e}.footer strong{color:#315f7e}
+/* Map labels are intentionally restrained: tactical arrows carry the action. */
+.map-bg{fill:#f1f5f7}
+.paper-dots{opacity:.16}
+.terrain{stroke:#aabac5;opacity:.55}
+.terrain-heavy{stroke:#8fa5b5;opacity:.34}
+.river{stroke:#86b9cc;opacity:.62}
+.river-edge{stroke:#4d91ad;opacity:.62}
+.road{stroke:#a9bac6;opacity:.56}
+.road-edge{stroke:#f8fbfd;opacity:.9}
+.road-label,.river-label,.map-region,.route-label,.enemy-label,.friendly-label{display:none!important}
+.place:not(.city) .place-name,.place:not(.city) .place-sub{display:none}
+.place .place-name{font:750 17px "Segoe UI",Arial,sans-serif;fill:#243d51;stroke:#f5f8fa;stroke-width:5px}
+.place .place-sub{font:600 13px "Segoe UI",Arial,sans-serif;fill:#577388;stroke:#f5f8fa;stroke-width:4px}
+.place .halo{fill:#f9fcfd;stroke:#6b8da4;stroke-width:2.5}
+.place.city .halo{fill:#eaf2f7;stroke:#345e7b;stroke-width:3}
+.place .core,.place.city .core{fill:#c23a43}
+.route .trace{stroke-width:5.5;filter:drop-shadow(0 1px 1px #fff);vector-effect:none}
+.route.retreat .trace,.route.feint .trace{stroke-width:5}
+.fort .shape{fill:#f4d18c;stroke:#8b6730;stroke-width:2.5}
+.fort.burnt .shape{fill:#c94b43;stroke:#922f32}
+.fort .core{fill:#765a30}
+.fort-label{display:none;font:750 14px "Segoe UI",Arial,sans-serif;fill:#354e61;stroke:#f8fbfd;stroke-width:5px;paint-order:stroke;stroke-linejoin:round}
+.fort.label-focus .fort-label{display:block}
+.cut-icon .fort-label,.bridge-broken .fort-label{display:block}
+.enemy-flag{fill:#3279a9;stroke:#174e75;stroke-width:2}
+.enemy-emphasis{fill:#2e78a8;fill-opacity:.06;stroke:#2e78a8;stroke-width:2.5;stroke-dasharray:9 8}
+.friendly-unit circle{fill:#c22f3b;stroke:#fff;stroke-width:3}
+.cut-icon circle{fill:#fff;stroke:#c0473d;stroke-width:3}.cut-icon path{stroke:#c0473d}
+.callout{fill:#f8fbfd;stroke:#8aa7bb}.callout-text{font:700 14px "Segoe UI",Arial,sans-serif;fill:#34576f}
+.north{font:800 20px "Segoe UI",Arial,sans-serif;fill:#3d6885}
+.final-stamp rect{fill:#f7fbfd;stroke:#bd3940}.final-stamp text{font:800 24px "Segoe UI",Arial,sans-serif;fill:#a92d38;letter-spacing:.08em}
+@media(min-width:1500px){
+  .workspace{grid-template-columns:minmax(0,2.95fr) minmax(330px,.88fr)}
+  .side-head{padding:19px 20px 17px}.side-scroll{padding:15px 17px 18px}
+  .narration{font-size:16px}.map-title{font-size:15px}.map-subtitle{font-size:12px}
+}
+@media(max-width:1100px){
+  .workspace{grid-template-columns:1fr;grid-template-rows:minmax(500px,66vh) auto}
+  .side-panel{min-height:0}.side-scroll{overflow:visible}
+}
+@media(max-width:680px){
+  .workspace{grid-template-rows:minmax(430px,58vh) auto}
+  .side-panel{min-height:0}.side-scroll{padding:12px;gap:10px}
+  .side-head{padding:14px}.event-time{font-size:14px}h2{font-size:22px}
+  .narration{font-size:14px}.force-mini-grid{grid-template-columns:1fr}
+  .force-mini{display:grid;grid-template-columns:100px 1fr;gap:6px}
+}
+
+
+/* Prevent text selection while dragging/panning the tactical map. */
+#battleMap, #battleMap * {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* Hiển thị lại phần mô tả tuyến tiến quân và nhãn các mũi tên trên bản đồ. */
+.route-analysis{display:block!important}
+.route-label{display:block!important}
+/* Nhãn địa lý trên toàn cảnh sau khi hiệu chỉnh tọa độ. */
+#wideMap .map-region,#wideMap .river-label,#wideMap .road-label,#wideMap .friendly-label{display:block!important}
+#wideMap .coord-label text{paint-order:stroke;stroke:#f1f5f7;stroke-width:4px;stroke-linejoin:round}
+#wideMap .route-label{font-size:15px;stroke-width:5px}
+/* Đầu mũi tên được vẽ ở lớp phủ cao nhất, không còn bị chữ/địa danh che khuất. */
+.route .trace{marker-end:none!important}
+#arrowOverlay{pointer-events:none;overflow:visible}
+.route-arrow{opacity:0;stroke:#fff;stroke-width:5;stroke-linejoin:round;paint-order:stroke fill;filter:drop-shadow(0 2px 2px rgba(20,35,48,.42));animation:arrowReveal .24s ease-out 1.16s forwards}
+@keyframes arrowReveal{0%{opacity:0;transform:scale(.72)}100%{opacity:1;transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.route-arrow{animation:none;opacity:1}}
+/* Đầu mũi tên tăng kích thước, giữ tỷ lệ với nét tuyến và vẫn phóng/thu đồng bộ. */
+/* Mũi tên và thân tuyến cùng hệ tọa độ, phóng/thu sẽ biến đổi đồng bộ. */
+.route .trace{vector-effect:none}
+/* Kéo bản đồ không làm bôi đen chữ trong vùng bản đồ. */
+#mapStage,#battleMap,#battleMap *{-webkit-user-select:none!important;user-select:none!important;-webkit-user-drag:none}
+
+/* ===== GOOGLE-MAPS-INSPIRED TERRAIN SKIN ===== */
+#battleMap .map-bg{fill:#e5efd9}
+#wideMap .map-land{fill:url(#grassWash);stroke:#b6c9a7}
+#wideMap .sea-area{fill:url(#seaWash)}
+#wideMap .paper-dots{opacity:0}
+#wideMap .geo-grid{stroke:#8ba79b;opacity:.2}
+#wideMap .coord-label{fill:#69877b;opacity:.8}
+.landcover .field-patch,.close-landcover .field-patch{fill:#d4e8c2;stroke:#c1d9b0;stroke-width:2;opacity:.56}
+.landcover .field-patch.alt,.close-landcover .field-patch.alt{fill:#e9efc8;stroke:#d6dfb3;opacity:.54}
+.landcover .forest-patch,.close-landcover .forest-patch{fill:#b9d5a7;stroke:#9ebf91;stroke-width:2;opacity:.62}
+.landcover .forest-patch.small,.close-landcover .forest-patch.small{fill:#c4dcae;opacity:.56}
+.mountain-shadow{fill:#91a985;opacity:.16;transform:translate(0 8px)}
+.mountain-face{fill:url(#hillFace);stroke:#91ac83;stroke-width:2;opacity:.66}
+.mountain-ridge,.hill-ridge{fill:none;stroke:#f1f5dc;stroke-width:5;stroke-linecap:round;opacity:.8}
+.mountain-contour,.hill-contour{fill:none;stroke:#789a73;stroke-width:2.2;stroke-linecap:round;opacity:.46}
+.hill-face{fill:url(#hillLight);stroke:#a5bd91;stroke-width:2;opacity:.66}
+.hill-face.pale{fill:#d5e3bc;opacity:.58}
+#wideMap .terrain,#closeMap .terrain{stroke:#91a982;opacity:.25}
+#wideMap .terrain-heavy,#closeMap .terrain-heavy{stroke:#7f9d76;opacity:.28}
+#closeMap .map-bg{fill:#e5efd9}
+#closeMap .paper-dots{opacity:0}
+#closeMap > path[fill="url(#terrainHatch)"]{opacity:.08!important}
+.river{stroke:#77bde5!important;stroke-width:18;stroke-linecap:round;opacity:.92!important;filter:drop-shadow(0 1px 1px rgba(41,108,151,.18))}
+.river-edge{stroke:#f5fcff!important;stroke-width:3.2!important;stroke-dasharray:none!important;stroke-linecap:round;opacity:.88!important}
+.river-label{fill:#2678a7!important;stroke:#eaf7fc!important;stroke-width:5px!important;font-weight:700}
+.road{stroke:#edc56f!important;stroke-width:8!important;stroke-dasharray:none!important;opacity:.88!important;filter:drop-shadow(0 1px 1px rgba(117,91,44,.18))}
+.road-edge{stroke:#fff9e9!important;stroke-width:2.2!important;stroke-dasharray:none!important;opacity:.92!important}
+.road-label{fill:#886c3c!important;stroke:#f4f2df!important}
+.map-region{fill:#577e62!important;opacity:.78!important}
+/* Enemy forts: unmistakable battlement silhouette, distinct from friendly force markers. */
+.fort .shape{fill:#b44a42;stroke:#fff8ed;stroke-width:3.4;stroke-linejoin:round;filter:drop-shadow(0 2px 2px rgba(35,48,55,.4))}
+.fort .core{fill:#f6e4c2;stroke:#873630;stroke-width:1.1}
+.fort.burnt .shape{fill:#66747a;stroke:#f6fbfc;stroke-width:3.4}
+.fort.burnt .core{fill:#f4c28b;stroke:#48565c}
+.fort-label{fill:#8d3634!important;stroke:#fffdf5!important;stroke-width:5.5px!important}
+.fort.burnt .fort-label{fill:#46565e!important}
+.enemy-flag{fill:#285f89!important;stroke:#fff!important;stroke-width:2.5!important;filter:drop-shadow(0 2px 2px rgba(25,52,72,.28))}
+.enemy-emphasis{fill:#c84a42;fill-opacity:.035;stroke:#b94b43;stroke-dasharray:8 7}
+.legend-grass,.legend-water,.legend-hill{display:inline-block;width:17px;height:14px;border-radius:4px;border:1px solid #a8bca1}
+.legend-grass{background:linear-gradient(135deg,#edf5df,#cfe4bd)}
+.legend-water{background:linear-gradient(135deg,#bfe3f4,#67b5df);border-color:#78b5d3}
+.legend-hill{background:linear-gradient(145deg,#dce8c5 0 35%,#9fba8d 36% 100%);border-color:#9db58d}
+.legend-diamond{width:17px;height:16px;background:#b44a42;border:1px solid #843b35;transform:none;clip-path:polygon(0 28%,19% 28%,19% 0,39% 0,39% 28%,61% 28%,61% 0,81% 0,81% 28%,100% 28%,100% 100%,0 100%);border-radius:1px}
+.legend-diamond.fallen{background:#66747a;border-color:#46565c}
+/* Keep campaign labels crisp over the new terrain, without oversized white halos. */
+.route-label{fill:#29475b!important;stroke:#f7fbf1!important;stroke-width:3px!important;paint-order:stroke fill}
+.route-label.orange{fill:#a84f1f!important}.route-label.blue{fill:#245b80!important}
+.place .place-name{fill:#243d51!important;stroke:#f5f9ee!important;stroke-width:2.2px!important}
+.place .place-sub{fill:#577388!important;stroke:#f5f9ee!important;stroke-width:1.8px!important}
+.fort-label{stroke:#fffdf5!important;stroke-width:2.2px!important}
+.enemy-label,.friendly-label{stroke:#f7fbf1!important;stroke-width:2.2px!important}
+.river-label,.road-label{stroke-width:2.2px!important;paint-order:stroke fill}
+
+
+/* ===== Chế độ địa hình 3D tương tác, chạy hoàn toàn offline ===== */
+#battle3D{display:none;position:absolute;inset:0;width:100%;height:100%;z-index:2;touch-action:none;cursor:grab;background:linear-gradient(#d9ebf1,#c7dbbc)}
+#battle3D.dragging{cursor:grabbing}
+.map-stage.is-3d #battle3D{display:block}
+.map-stage.is-3d #battleMap,.map-stage.is-3d .map-watermark,.map-stage.is-3d .map-note{display:none!important}
+.three-controls{display:none;position:absolute;z-index:4;left:13px;right:13px;bottom:12px;align-items:center;justify-content:space-between;gap:10px;pointer-events:none}
+.map-stage.is-3d .three-controls{display:flex}
+.three-controls span,.three-control-btn{pointer-events:auto;border:1px solid #6b8a91;border-radius:8px;background:rgba(20,54,68,.88);color:#f3fbf7;padding:9px 12px;font:800 11px "Segoe UI",Arial,sans-serif;letter-spacing:.035em;box-shadow:0 3px 12px #183b4b35}
+.three-controls span{color:#d8edf0}
+.three-control-btn{cursor:pointer}.three-control-btn:hover{background:#27566a}
+#threeDBtn.active{background:#c7e5cf;color:#1d4c3a;border-color:#6da987}
+@media(max-width:680px){.three-controls{left:7px;right:7px;bottom:7px}.three-controls span,.three-control-btn{font-size:9px;padding:8px 9px}}
+
+
+/* ===== RTS COMMAND PRESENTATION · lấy cảm hứng từ sa bàn chiến thuật cổ điển ===== */
+.map-stage.is-3d{background:#a9c8a0;isolation:isolate}
+.map-stage.is-3d:after{content:"";position:absolute;inset:0;pointer-events:none;z-index:3;box-shadow:inset 0 0 0 2px #f2d28b, inset 0 0 0 7px rgba(18,48,34,.22), inset 0 0 80px rgba(20,38,27,.17)}
+.map-stage.is-3d #battle3D{background:linear-gradient(#a7c8d3,#d6e0b7 54%,#9fb77d);}
+.three-controls{left:auto;right:18px;bottom:17px;justify-content:flex-end;gap:8px;z-index:5}
+.three-controls span,.three-control-btn{border:1px solid #d8ba79;border-radius:5px;background:linear-gradient(180deg,rgba(44,65,47,.96),rgba(24,43,32,.96));color:#f7edcf;padding:9px 12px;font:800 10px Georgia,serif;letter-spacing:.08em;box-shadow:0 3px 0 rgba(18,34,24,.35),0 8px 18px rgba(0,0,0,.22);text-shadow:0 1px 1px #1b2d20}
+.three-controls span{color:#f0d99d}
+.three-control-btn:hover{background:linear-gradient(180deg,#6d5935,#3d422d);border-color:#f5dda1}
+.map-stage.is-3d .map-toast{z-index:8;top:78px;background:rgba(23,43,31,.94);border:1px solid #d6b76f;color:#fff0c5}
+@media(max-width:680px){.three-controls{left:8px;right:8px;bottom:10px;justify-content:space-between}.three-controls span,.three-control-btn{font-size:8px;padding:8px 9px}.map-stage.is-3d:after{box-shadow:inset 0 0 0 1px #f2d28b,inset 0 0 0 4px rgba(18,48,34,.18)}}
+
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <header class="masthead">
+    <div class="brand"><div class="seal" aria-hidden="true">⚔</div><div>
+      <div class="eyebrow">Bản đồ chiến dịch · Phòng tác chiến lịch sử</div>
+      <h1>QUANG TRUNG 1789</h1>
+      <div class="subtitle">CHIẾN DỊCH KHÁNG CHIẾN CHỐNG QUÂN THANH · CUỐI 1788 – ĐẦU 1789</div>
+    </div></div>
+    <div class="head-tools">
+      <span class="head-chip"><strong>12</strong> MỐC LỊCH SỬ</span>
+      <span class="head-chip">TẾT KỶ DẬU <strong>1789</strong></span>
+      <button class="tool-btn" id="presentationBtn" type="button" title="Bật/tắt chế độ trình chiếu (P)">▣ TRÌNH CHIẾU</button>
+      <button class="tool-btn" id="fullscreenBtn" type="button" title="Toàn màn hình (F)">⛶ TOÀN MÀN HÌNH</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section class="map-panel" aria-label="Bản đồ chiến dịch tương tác">
+      <div class="map-toolbar">
+        <div class="map-title-wrap"><span class="live-dot"></span><div><div class="map-title" id="mapViewTitle">Toàn cảnh liên vùng</div><div class="map-subtitle" id="mapViewSub">Phú Xuân → Nghệ An → Tam Điệp – Biện Sơn → Thăng Long</div></div></div>
+        <div class="map-actions" aria-label="Công cụ bản đồ">
+          <button class="tool-btn active" id="wideBtn" type="button">01 · TOÀN CẢNH</button>
+          <button class="tool-btn" id="closeBtn" type="button">02 · CỬA NGÕ</button>
+          <button class="tool-btn" id="threeDBtn" type="button" aria-pressed="false">03 · SA BÀN RTS</button>
+          <button class="tool-btn active" id="enemyToggle" type="button" aria-pressed="true">◉ HAI PHE</button>
+          <button class="tool-btn active" id="forcesToggle" type="button" aria-pressed="true">⚑ BA CÁNH QUÂN</button>
+          <button class="tool-btn" id="perspectiveBtn" type="button" aria-pressed="false">◈ GÓC NHÌN QUÂN THANH</button>
+          <button class="tool-btn" id="zoomInBtn" type="button" title="Phóng to bản đồ">＋</button>
+          <button class="tool-btn" id="zoomOutBtn" type="button" title="Thu nhỏ bản đồ">−</button>
+          <button class="tool-btn" id="zoomResetBtn" type="button" title="Đưa bản đồ về toàn cảnh">↺</button>
+          <button class="tool-btn" id="mapFocusBtn" type="button" title="Phóng lớn bản đồ (M)">⛶ PHÓNG LỚN</button>
+        </div>
+      </div>
+      <div class="map-stage" id="mapStage">
+        <svg id="battleMap" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Lược đồ chiến dịch Quang Trung 1788–1789 với địa hình đồng cỏ, sông, đồi núi và các đồn quân Thanh">
+          <defs>
+            <pattern id="paperDots" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="3" cy="4" r="1" fill="#a18e6a" opacity=".16"/><circle cx="17" cy="15" r=".8" fill="#967e58" opacity=".12"/></pattern>
+            <pattern id="terrainHatch" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(32)"><path d="M0 0V14" stroke="#a18b64" stroke-width="1" opacity=".2"/></pattern>
+            <linearGradient id="grassWash" x1="0" y1="0" x2="0.9" y2="1"><stop offset="0" stop-color="#edf5df"/><stop offset="1" stop-color="#dcebcf"/></linearGradient>
+            <linearGradient id="seaWash" x1="0" y1="0" x2="0.8" y2="1"><stop offset="0" stop-color="#dff1fa"/><stop offset="1" stop-color="#c7e3f2"/></linearGradient>
+            <linearGradient id="hillFace" x1="0" y1="0" x2="0.8" y2="1"><stop offset="0" stop-color="#c7d9ae"/><stop offset=".55" stop-color="#a9c394"/><stop offset="1" stop-color="#8fac7f"/></linearGradient>
+            <linearGradient id="hillLight" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#dce8c5"/><stop offset="1" stop-color="#b8cda2"/></linearGradient>
+            <pattern id="grassTexture" width="34" height="34" patternUnits="userSpaceOnUse"><path d="M6 26l2 -4m0 4l3 -2M23 9l2 -4m0 4l3 -2" fill="none" stroke="#8fb27a" stroke-width="1" opacity=".22"/><circle cx="16" cy="18" r=".9" fill="#86a96f" opacity=".18"/></pattern>
+            <marker id="arrowRed" viewBox="0 0 18 18" markerWidth="4.1" markerHeight="4.1" refX="17" refY="9" markerUnits="strokeWidth" orient="auto" overflow="visible"><path class="arrow-head" d="M0 1L17 9L0 17L4.2 9Z" fill="#c92f2b" stroke="#fff" stroke-width="0.65" stroke-linejoin="round"/></marker>
+            <marker id="arrowRedDark" viewBox="0 0 18 18" markerWidth="4.1" markerHeight="4.1" refX="17" refY="9" markerUnits="strokeWidth" orient="auto" overflow="visible"><path class="arrow-head" d="M0 1L17 9L0 17L4.2 9Z" fill="#7f4131" stroke="#fff" stroke-width="0.65" stroke-linejoin="round"/></marker>
+            <marker id="arrowOrange" viewBox="0 0 18 18" markerWidth="4.1" markerHeight="4.1" refX="17" refY="9" markerUnits="strokeWidth" orient="auto" overflow="visible"><path class="arrow-head" d="M0 1L17 9L0 17L4.2 9Z" fill="#d65b16" stroke="#fff" stroke-width="0.65" stroke-linejoin="round"/></marker>
+            <marker id="arrowBlue" viewBox="0 0 18 18" markerWidth="4.1" markerHeight="4.1" refX="17" refY="9" markerUnits="strokeWidth" orient="auto" overflow="visible"><path class="arrow-head" d="M0 1L17 9L0 17L4.2 9Z" fill="#285e91" stroke="#fff" stroke-width="0.65" stroke-linejoin="round"/></marker>
+            <marker id="arrowGrey" viewBox="0 0 18 18" markerWidth="4.1" markerHeight="4.1" refX="17" refY="9" markerUnits="strokeWidth" orient="auto" overflow="visible"><path class="arrow-head" d="M0 1L17 9L0 17L4.2 9Z" fill="#877a69" stroke="#fff" stroke-width="0.65" stroke-linejoin="round"/></marker>
+          </defs>
+
+          <!-- TOÀN CẢNH LIÊN VÙNG: tọa độ tham chiếu địa lý, trục Bắc ở phía trên -->
+          <g id="wideMap">
+            <rect class="map-bg" width="1200" height="800" fill="url(#grassWash)"/>
+            <rect width="1200" height="800" fill="url(#grassTexture)" opacity=".48"/>
+            <rect class="paper-dots" width="1200" height="800"/>
+            <!-- Biển phía đông và khối đất liền Bắc Trung Bộ - đồng bằng Bắc Bộ -->
+            <path class="map-land" d="M0 0H760 C770 92 784 177 802 255 C817 307 787 369 760 430 C756 515 812 635 900 800H0Z" fill="url(#grassWash)" stroke="#b8caa8" stroke-width="2.5"/>
+            <path class="sea-area" d="M760 0H1200V800H900 C812 635 756 515 760 430 C787 369 817 307 802 255 C784 177 770 92 760 0Z" fill="url(#seaWash)" opacity=".98"/>
+            <path d="M760 0 C770 92 784 177 802 255 C817 307 787 369 760 430 C756 515 812 635 900 800" fill="none" stroke="#6faac8" stroke-width="4"/>
+            <path d="M770 0 C780 92 794 177 812 255 C827 307 797 369 770 430 C766 515 822 635 910 800" fill="none" stroke="#f8fdff" stroke-width="2" opacity=".95"/>
+            <!-- Mảng đồng cỏ, ruộng thấp và dải đồi núi khái quát; chỉ tạo nền thị giác -->
+            <g class="landcover" aria-hidden="true">
+              <path class="field-patch" d="M18 280Q115 245 205 285T375 290Q410 345 350 382T160 395Q55 372 18 280Z"/>
+              <path class="field-patch alt" d="M24 505Q110 465 190 505T360 520Q420 575 345 610T150 620Q52 595 24 505Z"/>
+              <path class="field-patch" d="M330 55Q410 30 475 70T500 150Q435 177 370 145T330 55Z"/>
+              <path class="forest-patch" d="M32 120Q95 65 160 108Q210 80 254 132Q245 195 175 205Q110 236 55 190Z"/>
+              <path class="forest-patch" d="M145 425Q200 390 260 430Q305 470 270 510Q205 540 150 495Z"/>
+              <path class="forest-patch small" d="M340 610Q390 580 430 615Q450 650 413 678Q365 680 340 610Z"/>
+            </g>
+            <g class="mountain-relief" aria-hidden="true">
+              <path class="mountain-shadow" d="M20 250Q55 185 104 192Q143 102 208 145Q264 75 323 135Q376 92 432 160L485 250Q414 282 344 256Q273 303 210 265Q120 315 20 250Z"/>
+              <path class="mountain-face" d="M25 235Q68 172 112 185Q155 104 208 140Q270 72 323 130Q378 94 430 155L470 230Q402 260 342 238Q271 282 212 250Q120 292 25 235Z"/>
+              <path class="mountain-ridge" d="M53 225Q92 165 112 185Q155 104 208 140Q270 72 323 130Q378 94 430 155"/>
+              <path class="mountain-contour" d="M65 246Q115 205 164 218T267 210T428 183M95 266Q160 230 218 244T347 228T453 208M125 285Q188 256 247 265T365 247"/>
+              <path class="hill-face" d="M45 455Q105 368 175 405Q235 345 296 398Q360 360 420 430Q396 500 315 505Q235 540 166 495Q92 520 45 455Z"/>
+              <path class="hill-ridge" d="M62 457Q105 368 175 405Q235 345 296 398Q360 360 420 430"/>
+              <path class="hill-contour" d="M80 472Q150 425 214 448T375 457M110 493Q185 458 250 480T360 486"/>
+              <path class="hill-face pale" d="M65 660Q120 595 185 624Q242 570 300 620Q360 595 417 660Q385 716 306 718Q210 750 140 706Z"/>
+              <path class="hill-ridge" d="M78 660Q120 595 185 624Q242 570 300 620Q360 595 417 660"/>
+            </g>
+            <!-- Lưới tọa độ địa lý, khoảng cách theo cùng một tỷ lệ cục bộ -->
+            <g class="geo-grid" fill="none" stroke="#9aabb2" stroke-width="1.2" stroke-dasharray="4 8" opacity=".38">
+              <path d="M503 0V800M619 0V800M735 0V800M851 0V800"/>
+              <path d="M0 143H1200M0 265H1200M0 388H1200M0 510H1200M0 633H1200M0 755H1200"/>
+            </g>
+            <g class="coord-label" font-family="Segoe UI,Arial,sans-serif" font-size="13" fill="#78909d" opacity=".9">
+              <text x="503" y="28" text-anchor="middle">105°E</text><text x="619" y="28" text-anchor="middle">106°E</text><text x="735" y="28" text-anchor="middle">107°E</text><text x="851" y="28" text-anchor="middle">108°E</text>
+              <text x="14" y="147">21°N</text><text x="14" y="269">20°N</text><text x="14" y="392">19°N</text><text x="14" y="514">18°N</text><text x="14" y="637">17°N</text><text x="14" y="759">16°N</text>
+            </g>
+            <!-- Dải địa hình Trường Sơn và các đường đồng mức khái quát -->
+            <path d="M75 35Q220 80 285 175T340 335Q270 440 355 550T450 765" fill="none" stroke="#b7a27d" stroke-width="26" opacity=".10"/>
+            <path class="terrain" d="M65 95Q160 25 265 95T430 130M50 155Q175 70 285 145T450 175M45 230Q175 150 285 215T480 235M70 310Q180 225 300 285T485 300M55 480Q175 390 305 455T490 470M80 590Q200 500 325 565T510 590M90 700Q220 610 340 680T520 710"/>
+            <path class="terrain-heavy" d="M90 190Q190 120 300 190T450 215M100 350Q210 280 315 345T475 365M120 530Q230 455 355 520T505 545M155 655Q270 580 390 650"/>
+            <text class="map-region" x="145" y="80">DẢI TRƯỜNG SƠN</text>
+            <text class="map-region" x="300" y="390">BẮC TRUNG BỘ</text>
+            <text class="map-region" x="905" y="85">VỊNH BẮC BỘ</text>
+            <text class="river-label" x="510" y="112">ĐỒNG BẰNG SÔNG HỒNG</text>
+            <!-- Sông lớn minh họa theo vùng, không phải đường đi của quân -->
+            <path class="river" d="M430 380Q500 400 560 425T685 448" style="stroke-width:11;opacity:.48"/>
+            <path class="river-edge" d="M430 380Q500 400 560 425T685 448" style="stroke-width:2;opacity:.58"/>
+            <text class="river-label" x="450" y="365">SÔNG LAM</text>
+            <path class="river" d="M455 308Q510 325 570 346T685 365" style="stroke-width:9;opacity:.4"/>
+            <path class="river-edge" d="M455 308Q510 325 570 346T685 365" style="stroke-width:2;opacity:.55"/>
+            <text class="river-label" x="455" y="294">SÔNG MÃ</text>
+            <path class="river" d="M495 105Q550 125 590 145T700 165" style="stroke-width:12;opacity:.45"/>
+            <path class="river-edge" d="M495 105Q550 125 590 145T700 165" style="stroke-width:2;opacity:.6"/>
+            
+            <!-- Trục tuyến địa lý: điểm đặt theo tọa độ tham chiếu của các địa danh hiện nay -->
+            <path class="road" d="M804 700C742 622 650 500 583 429L598 348L609 247L600 140"/>
+            <path class="road-edge" d="M804 700C742 622 650 500 583 429L598 348L609 247L600 140"/>
+            
+            <!-- Mũi tên theo từng mốc, đầu tên gắn trực tiếp vào điểm cuối của path -->
+            <g class="route red" data-step="2"><path class="trace" pathLength="1" d="M804 700C742 622 650 500 583 429"/><text class="route-label" x="700" y="560">Phú Xuân → Nghệ An</text></g>
+            <g class="route red" data-step="3"><path class="trace" pathLength="1" d="M583 429L598 349"/><text class="route-label" x="680" y="389">Tiến ra Biện Sơn</text></g>
+            <g class="route retreat" data-step="4"><path class="trace" pathLength="1" d="M600 140Q618 190 609 248"/><text class="route-label" x="650" y="185">Quân Thanh rút về Tam Điệp</text></g>
+            <g class="route red" data-step="5"><path class="trace" pathLength="1" d="M598 349L609 248"/><text class="route-label" x="655" y="300">Hội quân tại Tam Điệp</text></g>
+            <!-- Địa danh: tọa độ đô thị/địa điểm hiện đại chỉ làm mốc tham chiếu cho địa danh lịch sử -->
+            <g class="place city" transform="translate(804 700)"><title>Phú Xuân (Huế), tọa độ tham chiếu 16.4619°B, 107.5955°Đ.</title><circle class="halo" r="23"/><circle class="core" r="8"/><text class="place-name" x="-15" y="-34">PHÚ XUÂN</text><text class="place-sub" x="-8" y="-15">(Huế)</text></g>
+            <g class="place city" transform="translate(583 429)"><title>Nghệ An, lấy Vinh làm mốc tham chiếu: 18.6734°B, 105.6923°Đ.</title><circle class="halo" r="20"/><circle class="core" r="7"/><text class="place-name" x="-55" y="-34">NGHỆ AN</text><text class="place-sub" x="-37" y="-15">(Vinh, mốc tham chiếu)</text></g>
+            <g class="place city" transform="translate(598 349)"><title>Biện Sơn, lấy Nghi Sơn làm mốc tham chiếu: 19.3265°B, 105.8214°Đ.</title><circle class="halo" r="18"/><circle class="core" r="7"/><text class="place-name" x="25" y="-7">BIỆN SƠN</text><text class="place-sub" x="25" y="13">(Nghi Sơn)</text></g>
+            <g class="place city" transform="translate(609 248)"><title>Tam Điệp, lấy trung tâm địa danh hiện nay làm mốc tham chiếu: 20.1559°B, 105.9174°Đ.</title><circle class="halo" r="21"/><circle class="core" r="7"/><text class="place-name" x="27" y="1">TAM ĐIỆP</text><text class="place-sub" x="27" y="21">(Ninh Bình)</text></g>
+            <g class="place city" transform="translate(600 140)"><title>Hoàng thành Thăng Long, tọa độ tham chiếu 21.0354°B, 105.8402°Đ.</title><circle class="halo" r="27"/><circle class="core" r="9"/><text class="place-name" x="-56" y="-43">THĂNG LONG</text><text class="place-sub" x="-35" y="-23">Kinh thành</text></g>
+            <g class="enemy-layer">
+              <g class="enemy-unit" transform="translate(600 184)"><path class="enemy-flag" d="M0 0V-33H31L21 -22L31 -11H0Z"/><text class="enemy-label" x="40" y="-13">BỘ CHỈ HUY THANH</text></g>
+              <g class="enemy-unit" transform="translate(610 278)"><path class="enemy-flag" d="M0 0V-28H27L18 -18L27 -8H0Z"/><text class="enemy-label" x="35" y="-7">CỤM PHÒNG THỦ</text></g>
+            </g>
+            <g class="friendly-unit" transform="translate(680 225)"><circle r="15"/><text y="1">TS</text></g>
+            <text class="friendly-label" x="702" y="231">HƯỚNG HỘI QUÂN</text>
+            <!-- Bắc và thước tỷ lệ xấp xỉ theo phép chiếu cục bộ -->
+            <g transform="translate(1090 70)"><path d="M0 42L17 0L34 42Z" fill="#52778d"/><text x="17" y="62" text-anchor="middle" class="north">BẮC</text></g>
+            <g transform="translate(960 742)" class="scale-bar"><path d="M0 0H110M0 -7V7M110 -7V7" fill="none" stroke="#526d7c" stroke-width="3"/><text x="55" y="-13" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="15" font-weight="700" fill="#526d7c">100 km</text></g>
+          </g>
+
+          <!-- CẬN CẢNH CỬA NGÕ THĂNG LONG -->
+          <g id="closeMap" style="display:none">
+            <rect class="map-bg" width="1200" height="800"/><rect class="paper-dots" width="1200" height="800"/>
+            <path d="M0 30H1200V770H0Z" fill="url(#terrainHatch)" opacity=".2"/>
+            <g class="close-landcover" aria-hidden="true">
+              <path class="field-patch" d="M15 170Q100 135 185 165T330 180Q365 225 300 258T120 255Q35 235 15 170Z"/>
+              <path class="field-patch alt" d="M30 735Q125 680 225 712T400 735L430 800H0Z"/>
+              <path class="forest-patch" d="M35 300Q95 245 155 280Q215 260 245 315Q220 372 155 380Q75 370 35 300Z"/>
+              <path class="forest-patch small" d="M370 95Q420 55 475 85Q515 125 478 165Q420 170 370 95Z"/>
+              <path class="hill-face" d="M20 115Q75 45 140 78Q205 35 260 92Q315 80 350 135Q305 187 237 170Q165 203 105 165Q50 180 20 115Z"/>
+              <path class="hill-ridge" d="M33 120Q75 45 140 78Q205 35 260 92Q315 80 350 135"/>
+              <path class="hill-contour" d="M48 140Q115 95 175 120T315 145M80 160Q145 125 208 145T300 165"/>
+              <path class="hill-face pale" d="M760 680Q820 610 890 640Q955 585 1020 630Q1090 610 1165 690L1200 800H735Z"/>
+              <path class="hill-ridge" d="M780 686Q820 610 890 640Q955 585 1020 630Q1090 610 1165 690"/>
+            </g>
+            <path class="terrain" d="M20 100Q210 30 390 90T750 70T1100 120M45 145Q235 70 415 135T770 112M40 710Q210 650 420 700T780 690"/>
+            <path class="terrain-heavy" d="M90 245Q230 180 370 225T610 215M120 285Q260 215 400 265T635 250M150 330Q290 265 430 310T660 300"/>
+            <path class="river" d="M1110 -30Q1030 110 1090 245T1075 505T1135 830" style="stroke-width:30"/><path class="river-edge" d="M1110 -30Q1030 110 1090 245T1075 505T1135 830"/>
+            <text class="river-label" x="1120" y="440" transform="rotate(83 1120 440)">SÔNG HỒNG · NHỊ HÀ</text>
+            <path class="river" d="M105 820Q190 710 250 600T340 460" style="stroke-width:15;opacity:.52"/><path class="river-edge" d="M105 820Q190 710 250 600T340 460"/>
+            <text class="river-label" x="94" y="680" transform="rotate(-48 94 680)">SÔNG GIÁN</text>
+            <path class="road" d="M245 820Q385 670 520 560T770 340T940 150"/><path class="road-edge" d="M245 820Q385 670 520 560T770 340T940 150"/>
+            <text class="road-label" x="450" y="620" transform="rotate(-39 450 620)">ĐƯỜNG THIÊN LÝ</text>
+            <text class="map-region" x="80" y="90">TÂY NAM THĂNG LONG</text><text class="map-region" x="725" y="65">CỬA NGÕ PHÍA NAM</text>
+            <path d="M250 700Q380 585 510 500T750 365T940 210" fill="none" stroke="#a37c50" stroke-width="3" stroke-dasharray="5 10" opacity=".75"/>
+            <text class="route-label" x="270" y="755">Tuyến phòng thủ phía Nam · lược đồ khái quát</text>
+            <!-- Routes, chronological layers -->
+            <g class="route red" data-step="6"><path class="trace" pathLength="1" d="M245 640Q315 600 390 545T540 455"/><text class="route-label" x="330" y="520">Tập kích tuyến tiền đồn</text></g>
+            <g class="route red" data-step="7"><path class="trace" pathLength="1" d="M540 455Q610 430 680 400"/><text class="route-label" x="565" y="375">Áp sát Hà Hồi</text></g>
+            <g class="route encircle" data-step="7"><path class="trace" pathLength="1" d="M642 397C642 365 668 342 700 342C733 342 758 366 758 400C758 433 732 458 700 458C667 458 642 432 642 397Z"/><text class="route-label orange" x="770" y="405">Vòng vây Hà Hồi</text></g>
+            <g class="route feint" data-step="8"><path class="trace" pathLength="1" d="M835 315Q860 285 890 250"/><text class="route-label blue" x="860" y="285">Nghi binh trước Ngọc Hồi</text></g>
+            <g class="route red" data-step="8" data-force="main"><path class="trace" pathLength="1" d="M690 485Q750 450 820 365"/><text class="route-label" x="610" y="515">Chủ lực Quang Trung · Cánh đồng Cung</text></g>
+            <g class="route force-bao" data-step="8" data-force="bao"><path class="trace" pathLength="1" d="M930 565Q1010 545 1015 475Q1015 425 975 395"/><text class="route-label orange" x="930" y="610">Đô đốc Bảo · mai phục Đầm Mực</text></g>
+            <g class="route force-long" data-step="8" data-force="long"><path class="trace" pathLength="1" d="M260 420Q370 335 490 285T700 260"/><text class="route-label" x="325" y="320">Đô đốc Long · vu hồi Tây Nam</text></g>
+            <g class="route red" data-step="9" data-force="long"><path class="trace" pathLength="1" d="M700 260Q780 235 860 205"/><text class="route-label" x="710" y="215">Đánh Khương Thượng – Đống Đa</text></g>
+            <g class="route red" data-step="10" data-force="main"><path class="trace" pathLength="1" d="M690 485Q775 435 850 340"/><text class="route-label" x="670" y="420">Tổng công kích Ngọc Hồi</text></g>
+            <g class="route retreat" data-step="11"><path class="trace" pathLength="1" d="M850 340Q930 390 1010 470"/><text class="route-label" x="840" y="445">Tàn quân Thanh tháo chạy</text></g>
+            <g class="route red" data-step="11"><path class="trace" pathLength="1" d="M850 340Q910 280 960 210"/><text class="route-label" x="850" y="245">Truy kích Văn Điển</text></g>
+            <g class="route retreat" data-step="11"><path class="trace" pathLength="1" d="M960 210Q1040 170 1095 205"/><text class="route-label" x="970" y="145">Tôn Sĩ Nghị tháo chạy</text></g>
+            <g class="route red" data-step="12"><path class="trace" pathLength="1" d="M850 340Q900 255 960 210"/></g>
+            <g class="route red" data-step="12"><path class="trace" pathLength="1" d="M860 205Q915 190 960 210"/></g>
+            <g class="route red" data-step="12"><path class="trace" pathLength="1" d="M1010 470Q1050 330 960 210"/></g>
+            <!-- Key locations -->
+            <ellipse id="ambushZone" class="special-zone" cx="1015" cy="475" rx="98" ry="67"/>
+            <text x="1015" y="565" text-anchor="middle" class="route-label orange">Ổ mai phục Đầm Mực</text>
+            <g class="fort" data-fall="6" transform="translate(390 545)"><path class="shape" d="M-16 14V-8H-11V-15H-5V-8H5V-15H11V-8H16V14Z"/><path class="core" d="M-4 14V6Q0 0 4 6V14Z"/><path class="smoke" d="M-4 -14q-10 -15 0 -25q-2 10 8 12q-8 4 -8 13Z"/><text class="fort-label" x="-45" y="-25">GIÁN KHẨU</text></g>
+            <g class="fort" data-fall="6" transform="translate(465 500)"><path class="shape" d="M-16 14V-8H-11V-15H-5V-8H5V-15H11V-8H16V14Z"/><path class="core" d="M-4 14V6Q0 0 4 6V14Z"/><path class="smoke" d="M-4 -14q-10 -15 0 -25q-2 10 8 12q-8 4 -8 13Z"/><text class="fort-label" x="-55" y="-22">NGUYỆT QUYẾT</text></g>
+            <g class="fort" data-fall="6" transform="translate(540 455)"><path class="shape" d="M-16 14V-8H-11V-15H-5V-8H5V-15H11V-8H16V14Z"/><path class="core" d="M-4 14V6Q0 0 4 6V14Z"/><path class="smoke" d="M-4 -14q-10 -15 0 -25q-2 10 8 12q-8 4 -8 13Z"/><text class="fort-label" x="-20" y="-24">NHẬT TẢO</text></g>
+            <g class="fort" data-fall="7" transform="translate(700 400)"><path class="shape" d="M-16 14V-8H-11V-15H-5V-8H5V-15H11V-8H16V14Z"/><path class="core" d="M-4 14V6Q0 0 4 6V14Z"/><path class="smoke" d="M-4 -14q-10 -15 0 -25q-2 10 8 12q-8 4 -8 13Z"/><text class="fort-label" x="-28" y="-29">HÀ HỒI</text></g>
+            <g class="fort" data-fall="9" transform="translate(860 205)"><path class="shape" d="M-16 14V-8H-11V-15H-5V-8H5V-15H11V-8H16V14Z"/><path class="core" d="M-4 14V6Q0 0 4 6V14Z"/><path class="smoke" d="M-4 -14q-10 -15 0 -25q-2 10 8 12q-8 4 -8 13Z"/><text class="fort-label" x="-95" y="-28">KHƯƠNG THƯỢNG</text></g>
+            <g class="fort" data-fall="10" transform="translate(850 340)"><path class="shape" d="M-16 14V-8H-11V-15H-5V-8H5V-15H11V-8H16V14Z"/><path class="core" d="M-4 14V6Q0 0 4 6V14Z"/><path class="smoke" d="M-4 -14q-10 -15 0 -25q-2 10 8 12q-8 4 -8 13Z"/><text class="fort-label" x="-25" y="-32">NGỌC HỒI</text></g>
+            <g class="fort" data-fall="11" transform="translate(960 210)"><path class="shape" d="M-16 14V-8H-11V-15H-5V-8H5V-15H11V-8H16V14Z"/><path class="core" d="M-4 14V6Q0 0 4 6V14Z"/><path class="smoke" d="M-4 -14q-10 -15 0 -25q-2 10 8 12q-8 4 -8 13Z"/><text class="fort-label" x="-10" y="-25">VĂN ĐIỂN</text></g>
+            <g class="place" transform="translate(245 640)"><circle class="halo" r="13"/><circle class="core" r="4"/><text class="place-name" x="-45" y="35">SÔNG GIÁN</text></g>
+            <g class="place" transform="translate(690 485)"><circle class="halo" r="14"/><circle class="core" r="5"/><text class="place-name" x="-92" y="38">CÁNH ĐỒNG CUNG</text></g>
+            <g class="place" transform="translate(930 565)"><circle class="halo" r="13"/><circle class="core" r="4"/><text class="place-name" x="-30" y="37">ĐẠI ÁNG</text></g>
+            <g class="place" transform="translate(260 420)"><circle class="halo" r="13"/><circle class="core" r="4"/><text class="place-name" x="-40" y="34">CHƯƠNG ĐỨC</text></g>
+            <g class="place" transform="translate(490 285)"><circle class="halo" r="13"/><circle class="core" r="4"/><text class="place-name" x="-38" y="34">NHÂN MỤC</text></g>
+            <g class="place city" transform="translate(860 205)"><circle class="halo" r="21"/><circle class="core" r="7"/><text class="place-name" x="-40" y="-42">KHƯƠNG THƯỢNG</text><text class="place-sub" x="-20" y="-23">Gò Đống Đa</text></g>
+            <g class="place city" transform="translate(960 210)"><circle class="halo" r="29"/><circle class="core" r="9"/><text class="place-name" x="-55" y="-54">THĂNG LONG</text><text class="place-sub" x="-29" y="-32">Kinh thành</text></g>
+            <g class="place" transform="translate(1095 205)"><circle class="halo" r="13"/><circle class="core" r="4"/><text class="place-name" x="-67" y="-28">CẦU PHAO</text><text class="place-sub" x="-40" y="-9">Nhị Hà</text></g>
+            <g class="enemy-layer">
+              <ellipse class="enemy-emphasis" cx="960" cy="210" rx="115" ry="90"/>
+              <g class="enemy-unit" transform="translate(835 340)"><path class="enemy-flag" d="M0 0V-36H36L23 -24L36 -12H0Z"/><text class="enemy-label" x="42" y="-14">PHÒNG THỦ NGỌC HỒI</text></g>
+              <g class="enemy-unit" transform="translate(700 400)"><path class="enemy-flag" d="M0 0V-34H34L22 -22L34 -10H0Z"/><text class="enemy-label" x="40" y="-12">ĐỒN HÀ HỒI</text></g>
+              <g class="enemy-unit" transform="translate(960 170)"><path class="enemy-flag" d="M0 0V-34H34L22 -22L34 -10H0Z"/><text class="enemy-label" x="40" y="-12">BỘ CHỈ HUY</text></g>
+            </g>
+            <g class="friendly-unit" transform="translate(690 485)"><circle r="19"/><text y="1">QT</text></g><g class="friendly-unit" transform="translate(1015 475)"><circle r="18"/><text y="1">B</text></g><g class="friendly-unit" transform="translate(490 285)"><circle r="18"/><text y="1">L</text></g>
+            <text class="friendly-label" x="715" y="520">CHỦ LỰC</text><text class="friendly-label" x="1038" y="500">ĐÔ ĐỐC BẢO</text><text class="friendly-label" x="515" y="280">ĐÔ ĐỐC LONG</text>
+            <g class="cut-icon" id="cutSignal" transform="translate(660 360)"><circle r="17"/><path d="M-8 -7L8 7M8 -7L-8 7"/><text class="fort-label" x="25" y="6">CẮT LIÊN LẠC</text></g>
+            <g id="bridgeWhole" transform="translate(1090 205)"><path class="bridge-line" d="M-34 0H34"/><path class="bridge-plank" d="M-25 -7V7M-12 -7V7M0 -7V7M12 -7V7M25 -7V7"/></g>
+            <g id="bridgeBroken" class="bridge-broken" transform="translate(1090 205)"><path d="M-38 0L-14 -3L-4 12M38 0L14 3L4 -12M-7 -18L6 -6L-5 5L8 18"/><text class="fort-label" x="-45" y="43">CẦU PHAO ĐỨT GÃY</text></g>
+            <g class="final-stamp" id="finalStamp" transform="translate(430 675)"><rect x="0" y="0" width="390" height="66" rx="8"/><text x="195" y="43" text-anchor="middle">THĂNG LONG ĐƯỢC GIẢI PHÓNG</text></g>
+          </g>
+          <!-- Lớp phủ riêng cho đầu mũi tên: luôn nằm trên nhãn, địa danh và biểu tượng. -->
+          <g id="arrowOverlay" pointer-events="none" aria-hidden="true"></g>
+        </svg>
+        <canvas id="battle3D" aria-label="Sa bàn chiến thuật isometric với đội hình quân Tây Sơn và quân Thanh theo 12 mốc lịch sử"></canvas>
+        <div class="three-controls" id="threeControls">
+          <span>🖱 XOAY SA BÀN · CUỘN / ± ĐỂ PHÓNG</span>
+          <button class="three-control-btn" id="threeResetBtn" type="button">↺ GÓC NHÌN MẶC ĐỊNH</button>
+        </div>
+        <div class="map-watermark"><strong>↑</strong>BẮC</div>
+        <div class="map-note">TỌA ĐỘ THAM CHIẾU HIỆN NAY · Phú Xuân–Hoàng thành Thăng Long ≈541 km đường chim bay. Địa điểm lịch sử và tuyến hành quân năm 1789 được ước định, không phải đường đo đạc.</div>
+        <div class="map-toast" id="mapToast" role="status" aria-live="polite"></div>
+      </div>
+      <div class="legend" aria-label="Chú giải">
+        <span class="legend-title">Chú giải</span><span class="legend-item"><i class="legend-grass"></i>Đồng bằng, đồng cỏ</span><span class="legend-item"><i class="legend-water"></i>Sông, mặt nước</span><span class="legend-item"><i class="legend-hill"></i>Đồi núi</span>
+        <span class="legend-item"><i class="legend-line"></i>Chủ lực Quang Trung</span><span class="legend-item"><i class="legend-line bao"></i>Đô đốc Bảo</span><span class="legend-item"><i class="legend-line long"></i>Đô đốc Long</span>
+        <span class="legend-item"><i class="legend-enemy"></i>Vị trí quân Thanh</span>
+        <span class="legend-item"><i class="legend-line retreat"></i>Rút lui</span>
+        <span class="legend-item"><i class="legend-line ambush"></i>Bao vây / mai phục</span>
+        <span class="legend-item"><i class="legend-line feint"></i>Nghi binh</span>
+        <span class="legend-item"><i class="legend-diamond"></i>Đồn địch còn giữ</span>
+        <span class="legend-item"><i class="legend-diamond fallen"></i>Đồn địch đã hạ</span>
+      </div>
+    </section>
+
+    <aside class="side-panel" aria-label="Bảng phân tích diễn biến">
+      <div class="side-head">
+        <div class="step-line"><span id="stageLabel">GIAI ĐOẠN I · CHUẨN BỊ VÀ HỘI QUÂN</span><span class="step-pill" id="stepCount">MỐC 01 / 12</span></div>
+        <div class="event-time" id="eventTime">22/12/1788</div>
+        <h2 id="eventTitle">Lễ đăng quang tại Phú Xuân</h2>
+        <div class="location" id="eventLocation">Phú Xuân (Huế)</div>
+      </div>
+      <div class="side-scroll">
+        <section class="strategy-card"><div class="kicker">Chìa khóa chiến thuật</div><div class="strategy-title" id="tacticName">Danh nghĩa chính thống & quy tụ lòng dân</div></section>
+        <section class="route-analysis"><div class="kicker">Hướng di chuyển</div><p class="route-text" id="routeText">Điểm xuất phát, chưa có di chuyển.</p></section>
+        <section class="deep-analysis"><div class="kicker">Giải mã quyết định quân sự</div><div class="analysis-grid">
+          <div class="analysis-tile"><strong>Mục tiêu</strong><span id="objectiveText">Củng cố chính danh và thống nhất quyền chỉ huy.</span></div>
+          <div class="analysis-tile"><strong>Cách triển khai</strong><span id="methodText">Tổ chức lực lượng và chuẩn bị tiến quân.</span></div>
+          <div class="analysis-tile"><strong>Tác động</strong><span id="effectText">Tạo điểm xuất phát chính trị và quân sự cho chiến dịch.</span></div>
+          <div class="analysis-tile"><strong>Bài học</strong><span id="lessonText">Chính danh và chỉ huy thống nhất là nền tảng tổ chức chiến dịch.</span></div>
+        </div></section>
+        <section class="force-card" id="forceCard"><div class="force-heading"><div class="kicker">Ba hướng phối hợp · mốc 8</div><button class="tool-btn" id="showAllForces" type="button" style="padding:6px 9px;font-size:10px">HIỆN CẢ BA</button></div>
+          <div class="force-mini-grid">
+            <button class="force-mini main" type="button" data-force-pick="main"><strong>01 · Chủ lực</strong><span>Quang Trung · tập kết Cánh đồng Cung, hướng Ngọc Hồi.</span></button>
+            <button class="force-mini bao" type="button" data-force-pick="bao"><strong>02 · Mai phục</strong><span>Đô đốc Bảo · Đại Áng, khu vực Đầm Mực.</span></button>
+            <button class="force-mini long" type="button" data-force-pick="long"><strong>03 · Vu hồi</strong><span>Đô đốc Long · Chương Đức – Nhân Mục.</span></button>
+          </div>
+        </section>
+        <section class="narration-block"><div class="kicker">DIỄN BIẾN CHÍNH</div><p class="narration" id="narration">Trước họa xâm lăng, Nguyễn Huệ lên ngôi Hoàng đế tại Phú Xuân, lấy niên hiệu Quang Trung.</p></section>
+        <section class="opponent-card" id="opponentCard"><div class="kicker">Góc nhìn bộ chỉ huy quân Thanh</div><p id="opponentText">Tại mốc này, lực lượng Thanh đang chiếm giữ Thăng Long. Góc nhìn mô phỏng cho thấy những gì bộ chỉ huy có thể phải cân nhắc; không phải nhật ký mệnh lệnh có thật.</p></section>
+        <section class="question-card" id="questionCard"><div class="kicker">Tương tác với khán giả · Góc nhìn tư lệnh</div>
+          <div class="question-title">Nếu bạn là Tôn Sĩ Nghị khi mất Hà Hồi và thấy quân Tây Sơn đánh khiêu khích trước Ngọc Hồi, bạn sẽ dồn lực giữ hướng nào?</div>
+          <button class="choice" type="button" data-choice="A"><span class="letter">A</span><span>Dồn phần lớn lực lượng về hướng Ngọc Hồi, nơi đang bị khiêu khích trực diện.</span></button>
+          <button class="choice" type="button" data-choice="B"><span class="letter">B</span><span>Không để nghi binh chi phối toàn bộ quyết định; giữ Ngọc Hồi có kiểm soát, đồng thời đề phòng hướng Tây Nam và đường cơ động phía sau.</span></button>
+          <div class="answer-note" id="answerNote"></div>
+        </section>
+        <section class="final-card" id="finalCard"><h3>Đúc kết nghệ thuật quân sự</h3><ol><li>Chủ động thời cơ và thống nhất chỉ huy.</li><li>Hành quân nhanh gắn với tổ chức, bổ sung lực lượng.</li><li>Kết hợp tiến công chính diện với vu hồi, mai phục.</li><li>Kết hợp tác động quân sự với nghi binh và tâm lý.</li><li>Phối hợp các hướng để tạo thế áp đảo và làm tan rã hệ thống phòng thủ.</li></ol></section>
+        <section class="timeline-block"><div class="timeline-head"><div class="kicker">Timeline chiến dịch</div><span>Chọn mốc 01–12</span></div><div class="timeline-list" id="timelineList" aria-label="Chọn mốc thời gian"></div></section>
+      </div>
+    </aside>
+  </main>
+
+  <section class="transport" aria-label="Điều khiển trình chiếu">
+    <div class="transport-top">
+      <button class="nav-btn" id="prevBtn" type="button">◀ LÙI</button>
+      <button class="play-btn" id="playBtn" type="button">▶ TỰ ĐỘNG PHÁT</button>
+      <div class="range-wrap"><input id="timelineRange" type="range" min="1" max="12" value="1" step="1" aria-label="Chọn mốc chiến dịch"><span class="range-value" id="rangeValue">01 / 12</span></div>
+      <button class="nav-btn" id="nextBtn" type="button">TIẾP THEO ▶</button>
+    </div>
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="transport-bottom"><span id="progressCaption">Bắt đầu chiến dịch · Phú Xuân</span><span class="keyboard-hint">Phím tắt: <kbd>←</kbd>/<kbd>→</kbd> mốc · <kbd>Space</kbd> phát · <kbd>M</kbd> phóng bản đồ · <kbd>P</kbd> trình chiếu · <kbd>F</kbd> toàn màn hình</span></div>
+  </section>
+  <footer class="footer"><span>LƯỢC ĐỒ TÁC CHIẾN · QUANG TRUNG 1788–1789</span><span><strong>GHI CHÚ HỌC THUẬT:</strong> Số liệu và chi tiết định lượng được giữ theo tài liệu đầu vào; cần đối chiếu sử liệu chuyên khảo khi sử dụng học thuật.</span></footer>
+</div>
+
+<script>
+(()=>{
+'use strict';
+const conciseNarrations = {
+1:'Tại Phú Xuân, Nguyễn Huệ lên ngôi Hoàng đế, lấy niên hiệu Quang Trung, thống nhất ngọn cờ chỉ huy cuộc kháng chiến.',
+2:'Ngay sau lễ đăng quang, Quang Trung đưa đại quân rời Phú Xuân, tiến nhanh ra Bắc.',
+3:'Tại Nghệ An, quân Tây Sơn bổ sung lực lượng, củng cố đội ngũ và duyệt binh trước khi tiếp tục hành quân.',
+4:'Trước sức ép của quân Thanh, Ngô Văn Sở chủ động rút khỏi Thăng Long, lui về tuyến Tam Điệp – Biện Sơn để bảo toàn lực lượng.',
+5:'Quang Trung hội quân với lực lượng Ngô Văn Sở tại Tam Điệp – Biện Sơn, hoàn tất chuẩn bị cho cuộc tổng tiến công.',
+6:'Đêm 30 Tết, quân Tây Sơn vượt sông Gián, lần lượt đánh hạ các tiền đồn Gián Khẩu, Nguyệt Quyết và Nhật Tảo.',
+7:'Trong đêm, quân Tây Sơn bao vây Hà Hồi và kêu gọi đầu hàng. Đồn bị hạ mà không cần giao chiến lớn.',
+8:'Quân Tây Sơn nghi binh trước Ngọc Hồi, đồng thời bố trí chủ lực, mai phục và vu hồi ở các hướng.',
+9:'Cánh quân Đô đốc Long tập kích Khương Thượng – Đống Đa, đánh vào phía Tây Nam Thăng Long.',
+10:'Chủ lực Quang Trung tiến công Ngọc Hồi. Tượng binh và đội quân dùng mộc rơm ướt mở đường cho đại quân.',
+11:'Quân Thanh tháo chạy, lọt vào ổ mai phục Đầm Mực; quân Tây Sơn truy kích qua Văn Điển. Tôn Sĩ Nghị chạy về phía cầu phao Nhị Hà.',
+12:'Quang Trung dẫn đại quân tiến vào Thăng Long, kết thúc thắng lợi chiến dịch.'
+};
+const milestones=[
+{id:1,time:'22/12/1788',stage:'GIAI ĐOẠN I · CHUẨN BỊ VÀ HỘI QUÂN',title:'Lễ đăng quang tại Phú Xuân',view:'wide',location:'Phú Xuân (Huế)',route:'Điểm xuất phát của chiến dịch; chưa có tuyến di chuyển được biểu diễn ở mốc này.',tactic:'Danh nghĩa chính thống và quy tụ lòng dân',objective:'Củng cố chính danh và thống nhất quyền chỉ huy trước cuộc tiến quân.',method:'Nguyễn Huệ lên ngôi Hoàng đế, lấy niên hiệu Quang Trung.',effect:'Tạo điểm xuất phát chính trị và quân sự cho chiến dịch.',lesson:'Chỉ huy thống nhất và mục tiêu chính trị rõ ràng là nền tảng tổ chức chiến dịch.',narration:'Trước họa xâm lăng của quân Thanh, Nguyễn Huệ lên ngôi Hoàng đế tại Phú Xuân, lấy niên hiệu Quang Trung. Sự kiện mở đầu cho việc tổ chức cuộc phản công quy mô lớn.',opponent:'Ở thời điểm này, quân Thanh đang chiếm giữ Thăng Long. Bản đồ cho thấy vị trí trung tâm của hệ thống chiếm đóng ở Bắc Bộ; đây là sơ đồ tổng quát, không thể hiện quân số từng đồn.',enemy:'Quân Thanh kiểm soát Thăng Long; cần quan sát nguy cơ một lực lượng lớn đang hình thành ở phía Nam.'},
+{id:2,time:'22/12/1788',stage:'GIAI ĐOẠN I · CHUẨN BỊ VÀ HỘI QUÂN',title:'Xuất quân thần tốc',view:'wide',location:'Phú Xuân (Huế) → hướng ra Bắc',route:'Đại quân rời Phú Xuân, tiến ra Bắc theo trục hành quân được khái quát trên bản đồ.',tactic:'Hành quân thần tốc ngay sau lễ lên ngôi',objective:'Nhanh chóng đưa lực lượng chủ lực ra Bắc, giành lại quyền chủ động.',method:'Tổ chức tiến quân ngay sau lễ đăng quang, giảm thời gian chuyển tiếp giữa quyết định và hành động.',effect:'Rút ngắn thời gian chuẩn bị của đối phương và duy trì nhịp độ chiến dịch.',lesson:'Tốc độ chiến dịch cần đi cùng quyết đoán và tổ chức chỉ huy.',narration:'Ngay sau lễ đăng quang, Hoàng đế Quang Trung lập tức chỉ huy đại quân Tây Sơn rời Phú Xuân tiến thẳng ra Bắc. Nhịp độ hành quân là yếu tố nổi bật của chiến dịch.',opponent:'Một lực lượng lớn đang cơ động từ phía Nam. Đối phương cần đánh giá tốc độ, hướng tiến quân và khả năng lực lượng này được bổ sung trên đường hành quân.',enemy:'Thăng Long là trung tâm chỉ huy và phòng thủ của quân Thanh trong sơ đồ chiến dịch.'},
+{id:3,time:'26/12/1788',stage:'GIAI ĐOẠN I · CHUẨN BỊ VÀ HỘI QUÂN',title:'Dừng chân tuyển quân tại Nghệ An',view:'wide',location:'Nghệ An',route:'Tuyến Phú Xuân – Nghệ An; tại Nghệ An tổ chức bổ sung lực lượng trước khi tiếp tục ra Bắc.',tactic:'Bổ sung binh lực và duyệt binh khích lệ sĩ khí',objective:'Tăng cường quân số, củng cố tổ chức và tinh thần chiến đấu.',method:'Dừng chân tuyển mộ, tổ chức lại biên chế và duyệt binh theo nội dung tài liệu.',effect:'Tạo điều kiện cho lực lượng tiếp tục hành quân với tổ chức vững hơn.',lesson:'Hành quân nhanh không đồng nghĩa bỏ qua bổ sung quân số, tổ chức và tinh thần.',narration:'Theo tài liệu, quân Tây Sơn dừng chân hơn 10 ngày tại Nghệ An để tuyển mộ thêm binh lính, tổ chức lại biên chế và mở cuộc duyệt binh lớn trước khi tiếp tục hành quân ngày đêm ra Bắc.',opponent:'Việc quân Tây Sơn dừng ở Nghệ An có thể làm tăng sức mạnh lực lượng đối phương. Nếu chỉ nhìn vào tốc độ di chuyển mà bỏ qua quá trình bổ sung lực lượng, đánh giá tình hình sẽ thiếu đầy đủ.',enemy:'Cụm phòng thủ Thanh vẫn tập trung quanh Thăng Long và các vị trí phía Nam kinh thành.'},
+{id:4,time:'Trước 15/1/1789',stage:'GIAI ĐOẠN I · CHUẨN BỊ VÀ HỘI QUÂN',title:'Rút quân bảo toàn lực lượng',view:'wide',location:'Thăng Long → Tam Điệp (Ninh Bình) và Biện Sơn (Thanh Hóa)',route:'Mũi tên nét đứt biểu thị cuộc rút lui chủ động của Ngô Văn Sở từ Thăng Long về Tam Điệp – Biện Sơn.',tactic:'Rút lui chủ động, lập phòng tuyến liên hoàn thủy – bộ',objective:'Bảo toàn lực lượng, tránh đối đầu bất lợi và tạo điều kiện hội quân.',method:'Bộ binh lui về Tam Điệp, thủy binh về Biện Sơn theo bố trí được nêu trong tài liệu.',effect:'Hình thành tuyến tập kết để chờ đại quân Quang Trung.',lesson:'Rút lui có tổ chức có thể là quyết định chiến dịch nhằm giữ lực lượng và tạo thế phản công.',narration:'Trước thế mạnh ban đầu của quân Thanh, Ngô Văn Sở chủ động rút khỏi Thăng Long, tổ chức phòng tuyến tại Tam Điệp và Biện Sơn để bảo toàn lực lượng, chờ đại quân.',opponent:'Việc đối phương rút lui có thể bị hiểu nhầm là tan rã. Tuy nhiên, một cuộc rút lui có tổ chức về tuyến phòng thủ mới có thể báo hiệu sự chuẩn bị cho phản công.',enemy:'Quân Thanh đã tiến vào Thăng Long; tuyến phía Nam kinh thành là hướng cần được theo dõi.'},
+{id:5,time:'15/1/1789',stage:'GIAI ĐOẠN I · CHUẨN BỊ VÀ HỘI QUÂN',title:'Hội quân tại Tam Điệp – Biện Sơn',view:'wide',location:'Tam Điệp (Ninh Bình) – Biện Sơn (Thanh Hóa)',route:'Đại quân từ Nghệ An hội quân với lực lượng của Ngô Văn Sở tại khu vực Tam Điệp – Biện Sơn.',tactic:'Hợp binh hoàn tất thế trận tổng tiến công',objective:'Kết hợp lực lượng và hoàn thiện thế trận trước tổng tiến công.',method:'Hội quân, thống nhất tổ chức chỉ huy và chuẩn bị tiến công dịp Tết Kỷ Dậu.',effect:'Tạo sức mạnh tập trung cho giai đoạn tiến công tiếp theo.',lesson:'Hiệp đồng lực lượng và thống nhất thời điểm có ý nghĩa quyết định đối với chiến dịch.',narration:'Ngày 15 tháng 1 năm 1789, Quang Trung cùng đại quân đến Tam Điệp, chính thức hợp binh với lực lượng Ngô Văn Sở, hoàn tất thế trận chuẩn bị tổng tiến công.',opponent:'Sự hội quân tạo ra một lực lượng tập trung ở phía Nam. Một hệ thống phòng thủ chỉ quan sát từng đồn riêng lẻ có thể bỏ lỡ thay đổi về tương quan lực lượng.',enemy:'Các vị trí phòng thủ quanh Thăng Long cần được nhìn như một hệ thống, không phải những đồn độc lập.'},
+{id:6,time:'Đêm 30 Tết (25/1/1789)',stage:'GIAI ĐOẠN II · MỞ CỬA NGÕ THĂNG LONG',title:'Đánh hạ hệ thống tiền đồn',view:'close',location:'Sông Gián → Gián Khẩu → Nguyệt Quyết → Nhật Tảo',route:'Đạo quân chủ lực vượt sông Gián, đánh liên tiếp các đồn Gián Khẩu, Nguyệt Quyết và Nhật Tảo trên tuyến phía Nam.',tactic:'Tập kích bí mật, mở màn chiến dịch',objective:'Phá vỡ tuyến tiền tiêu và mở đường tiến sâu về phía Thăng Long.',method:'Tập kích trong đêm, liên tiếp đánh các vị trí tiền đồn trên hướng phía Nam.',effect:'Làm suy yếu lớp phòng thủ phía ngoài và tạo điều kiện áp sát Hà Hồi.',lesson:'Tập kích bất ngờ có thể làm rối loạn tuyến phòng thủ nếu các vị trí không kịp hỗ trợ lẫn nhau.',narration:'Trong đêm 30 Tết, quân Tây Sơn vượt sông Gián, đánh hạ các đồn Gián Khẩu, Nguyệt Quyết và Nhật Tảo. Tuyến tiền tiêu phía Nam bị xuyên thủng.',opponent:'Các tiền đồn phía Nam lần lượt bị đánh. Bộ chỉ huy cần nhận biết nguy cơ tuyến phòng thủ bị chia cắt và đánh giá khả năng các đồn hỗ trợ lẫn nhau.',enemy:'Các đồn tiền tiêu được đánh dấu chuyển từ trạng thái phòng thủ sang đã bị hạ theo trình tự mốc.'},
+{id:7,time:'Nửa đêm mồng 3 Tết (28/1/1789)',stage:'GIAI ĐOẠN II · CÔ LẬP VÀ VÔ HIỆU HÓA TIỀN ĐỒN',title:'Hạ đồn Hà Hồi',view:'close',location:'Đồn Hà Hồi, phía Nam Thăng Long',route:'Quân Tây Sơn bí mật áp sát và khép vòng vây quanh Hà Hồi; biểu tượng cắt liên lạc xuất hiện tại khu vực đồn.',tactic:'Địch vận – thắng lợi không tốn một mũi tên',objective:'Buộc lực lượng phòng thủ Hà Hồi đầu hàng và hạn chế khả năng báo tin.',method:'Bao vây bí mật, dùng loa kêu gọi đầu hàng theo diễn biến trong tài liệu.',effect:'Hà Hồi bị hạ; hệ thống thông tin và phối hợp của đối phương chịu sức ép.',lesson:'Tác động tâm lý và thông tin có thể hỗ trợ mục tiêu quân sự, không chỉ hỏa lực.',narration:'Quân Tây Sơn bí mật bao vây kín đồn Hà Hồi trong đêm rồi bắc loa kêu gọi đầu hàng. Quân Thanh hạ vũ khí, không kịp báo tin về Thăng Long.',opponent:'Mất Hà Hồi khiến hệ thống phòng thủ phía Nam bị suy giảm. Mối lo không chỉ là một đồn bị hạ, mà còn là khả năng tin tức đến bộ chỉ huy bị chậm hoặc gián đoạn.',enemy:'Hà Hồi được đánh dấu đã hạ; biểu tượng cắt liên lạc xuất hiện để giải thích tác động đối với hệ thống chỉ huy.'},
+{id:8,time:'Mồng 4 Tết (29/1/1789)',stage:'GIAI ĐOẠN II · NGHI BINH VÀ TRIỂN KHAI HỢP VÂY',title:'Nghi binh và bố trí thế trận hợp vây',view:'close',location:'Ngọc Hồi · Cánh đồng Cung · Đại Áng – Đầm Mực · Chương Đức – Nhân Mục',route:'Nghi binh trước Ngọc Hồi; chủ lực Quang Trung tập kết tại Cánh đồng Cung; Đô đốc Bảo bố trí mai phục gần Đầm Mực; Đô đốc Long triển khai vu hồi qua Chương Đức – Nhân Mục.',tactic:'Nghi binh hút lực – bố trí gọng kìm hợp vây',objective:'Tạo thế phối hợp nhiều hướng, buộc đối phương phân tán chú ý và lực lượng.',method:'Kết hợp nghi binh ở chính diện với bố trí chủ lực, mai phục và vu hồi.',effect:'Hình thành thế trận có nhiều hướng uy hiếp quanh cửa ngõ Thăng Long.',lesson:'Nghi binh có hiệu quả khi gắn với lực lượng thật và mục tiêu phối hợp rõ ràng.',narration:'Mồng 4 Tết, quân Tây Sơn triển khai thế trận: chủ lực tập kết ở Cánh đồng Cung, Đô đốc Bảo bố trí mai phục gần Đầm Mực, Đô đốc Long vu hồi qua Chương Đức – Nhân Mục; đồng thời có hoạt động nghi binh trước Ngọc Hồi.',opponent:'Bộ chỉ huy Thanh phải phân biệt hoạt động nghi binh với hướng tiến công chủ yếu, đồng thời cân nhắc nguy cơ ở hai bên sườn và đường cơ động. Đây là tình huống phân tích, không phải bản ghi mệnh lệnh lịch sử.',enemy:'Lớp quân Thanh làm nổi bật các hướng bị uy hiếp. Ba mũi Tây Sơn được bật riêng để người xem thấy vai trò khác nhau của từng cánh.'},
+{id:9,time:'Rạng sáng mồng 5 Tết (30/1/1789)',stage:'GIAI ĐOẠN III · ĐÒN VU HỒI',title:'Khương Thượng – Đống Đa',view:'close',location:'Đồn Khương Thượng – Gò Đống Đa, phía Tây Nam Thăng Long',route:'Cánh quân Đô đốc Long từ hướng Chương Đức – Nhân Mục tập kích vào Khương Thượng – Đống Đa.',tactic:'Đòn vu hồi bất ngờ và sự hỗ trợ của nhân dân',objective:'Đánh vào khu vực Tây Nam, tạo sức ép trực tiếp đối với hệ thống phòng thủ kinh thành.',method:'Cánh quân Đô đốc Long thực hiện đòn vu hồi; tài liệu nêu sự hỗ trợ của nhân dân với “rồng lửa”.',effect:'Đồn Khương Thượng bị đánh bại; tuyến phía Tây Nam của đối phương rối loạn.',lesson:'Một hướng vu hồi có thể tạo tác động lớn khi phối hợp đúng thời điểm với các hướng khác.',narration:'Cánh quân Đô đốc Long bất ngờ tập kích đồn Khương Thượng – Đống Đa. Theo tài liệu, nhân dân địa phương bện rơm rạ thành rồng lửa tiếp sức đốt đồn; chủ tướng Sầm Nghi Đống đại bại và tự vẫn tại gò Đống Đa.',opponent:'Hướng Tây Nam xuất hiện sức ép trực tiếp. Nếu lực lượng tập trung hoàn toàn vào chính diện, khả năng ứng phó với đòn vu hồi có thể suy giảm.',enemy:'Khương Thượng chuyển trạng thái đã hạ; hướng vu hồi phía Tây Nam được nhấn mạnh.'},
+{id:10,time:'Mờ sáng mồng 5 Tết (30/1/1789)',stage:'GIAI ĐOẠN III · TỔNG CÔNG KÍCH',title:'Đột phá pháo đài Ngọc Hồi',view:'close',location:'Pháo đài Ngọc Hồi (Thanh Trì, phía Nam Thăng Long)',route:'Chủ lực từ khu vực Cánh đồng Cung tiến công trực diện vào Ngọc Hồi.',tactic:'Tượng binh mở đường và đội cảm tử dùng mộc rơm ướt',objective:'Phá vỡ vị trí phòng thủ trọng yếu trên hướng chính diện phía Nam.',method:'Tổng công kích chính diện; tài liệu nêu vai trò của tượng binh và đội quân dùng mộc rơm ướt.',effect:'Ngọc Hồi bị đánh chiếm, mở hướng tiến vào Thăng Long.',lesson:'Đột phá chính diện cần được đặt trong thế phối hợp với các hướng vu hồi và mai phục.',narration:'Theo tài liệu, hơn 100 voi chiến đánh tan kỵ binh địch; tiếp đó 600 quân cảm tử dùng ván gỗ quấn rơm ướt làm lá chắn, mở đường cho đại quân tràn vào Ngọc Hồi. Hứa Thế Hanh tử trận.',opponent:'Ngọc Hồi là vị trí phòng thủ quan trọng trên hướng Nam. Khi vị trí này bị đột phá đồng thời với sức ép ở hướng Tây Nam, khả năng giữ vững toàn tuyến suy giảm.',enemy:'Ngọc Hồi chuyển trạng thái đã hạ; tuyến chính diện được đánh dấu bị phá vỡ.'},
+{id:11,time:'Sáng mồng 5 Tết (30/1/1789)',stage:'GIAI ĐOẠN III · TRUY KÍCH VÀ TAN RÃ',title:'Đầm Mực, Văn Điển và cầu phao Nhị Hà',view:'close',location:'Đầm Mực · Văn Điển · Thăng Long → cầu phao sông Hồng',route:'Tàn quân Thanh từ Ngọc Hồi tháo chạy vào khu vực mai phục Đầm Mực; quân Tây Sơn truy kích qua Văn Điển; Tôn Sĩ Nghị rút qua cầu phao sông Hồng.',tactic:'Khóa đường rút – bộ chỉ huy đối phương tan rã',objective:'Chặn đường rút của lực lượng tan vỡ và khai thác thời cơ truy kích.',method:'Đô đốc Bảo phục kích ở Đầm Mực; các mũi Tây Sơn truy kích về Thăng Long; tuyến cầu phao được thể hiện bằng biểu tượng đứt gãy.',effect:'Đường rút và khả năng chỉ huy của quân Thanh bị rối loạn nghiêm trọng.',lesson:'Khi đối phương tan rã, khả năng kiểm soát đường rút và duy trì chỉ huy trở thành yếu tố then chốt.',narration:'Theo tài liệu, tàn quân Thanh rút chạy lọt ổ mai phục của Đô đốc Bảo ở Đầm Mực; quân Tây Sơn truy kích qua Văn Điển. Tôn Sĩ Nghị hoảng loạn bỏ chạy qua cầu phao sông Hồng; tài liệu ghi lại cảnh cầu đứt gãy khiến hàng vạn quân Thanh rơi xuống sông.',opponent:'Trong tình huống tan rã, ưu tiên của bộ chỉ huy là khôi phục liên lạc, giữ đường rút và duy trì tổ chức. Mô phỏng này không tái dựng chính xác mọi chuyển động cá nhân.',enemy:'Các tuyến rút lui xuất hiện nét đứt; vùng mai phục Đầm Mực bật sáng; cầu phao chuyển sang trạng thái gãy.'},
+{id:12,time:'Trưa mồng 5 Tết (30/1/1789)',stage:'GIAI ĐOẠN III · TOÀN THẮNG',title:'Giải phóng kinh thành Thăng Long',view:'close',location:'Kinh thành Thăng Long',route:'Các mũi tiến công hội tụ về trung tâm Thăng Long sau khi hệ thống phòng thủ phía Nam và Tây Nam bị đánh bại.',tactic:'Đại thắng sau cuộc hành quân và tổng công kích thần tốc',objective:'Giải phóng Thăng Long và kết thúc chiến dịch phản công.',method:'Các hướng tiến công hội tụ vào trung tâm kinh thành.',effect:'Thăng Long được giải phóng; quân Thanh thất bại trong chiến dịch.',lesson:'Kết quả chiến dịch là sản phẩm của nhiều quyết định liên kết: tổ chức lực lượng, tạo thế, phối hợp hướng và nắm thời cơ.',narration:'Trưa mồng 5 Tết, Hoàng đế Quang Trung trong bộ chiến bào sạm đen khói thuốc súng dẫn đại quân tiến vào giải phóng Thăng Long. Theo tài liệu, quân Tây Sơn đánh tan hoàn toàn 29 vạn quân xâm lược nhà Thanh.',opponent:'Hệ thống phòng thủ và chỉ huy của quân Thanh đã tan rã. Góc nhìn này khép lại mô phỏng từ phía đối phương bằng kết quả chiến dịch.',enemy:'Các tuyến tiến công hội tụ về Thăng Long; con dấu chiến thắng xuất hiện trên bản đồ.'}
+];
+const $=id=>document.getElementById(id);
+const el={app:$('app'),map:$('battleMap'),wide:$('wideMap'),close:$('closeMap'),wideBtn:$('wideBtn'),closeBtn:$('closeBtn'),viewTitle:$('mapViewTitle'),viewSub:$('mapViewSub'),enemyToggle:$('enemyToggle'),forcesToggle:$('forcesToggle'),perspectiveBtn:$('perspectiveBtn'),mapFocusBtn:$('mapFocusBtn'),presentationBtn:$('presentationBtn'),fullscreenBtn:$('fullscreenBtn'),zoomInBtn:$('zoomInBtn'),zoomOutBtn:$('zoomOutBtn'),zoomResetBtn:$('zoomResetBtn'),stage:$('stageLabel'),count:$('stepCount'),time:$('eventTime'),title:$('eventTitle'),location:$('eventLocation'),tactic:$('tacticName'),route:$('routeText'),objective:$('objectiveText'),method:$('methodText'),effect:$('effectText'),lesson:$('lessonText'),narration:$('narration'),opponentCard:$('opponentCard'),opponentText:$('opponentText'),question:$('questionCard'),answer:$('answerNote'),forceCard:$('forceCard'),finalCard:$('finalCard'),timeline:$('timelineList'),range:$('timelineRange'),rangeValue:$('rangeValue'),progress:$('progressFill'),caption:$('progressCaption'),prev:$('prevBtn'),next:$('nextBtn'),play:$('playBtn'),ambush:$('ambushZone'),cut:$('cutSignal'),bridgeWhole:$('bridgeWhole'),bridgeBroken:$('bridgeBroken'),stamp:$('finalStamp'),toast:$('mapToast')};
+let current=1,view='wide',playing=false,timer=null,enemyVisible=true,forcesVisible=true,opponentMode=false,toastTimer=null,zoom=1,viewBox={x:0,y:0,w:1200,h:800},drag=null;
+const baseViewBox={x:0,y:0,w:1200,h:800};
+/* ===== OFFLINE 3D BATTLEFIELD · isometric terrain + animated miniature armies ===== */
+const threeDState={on:false,yaw:-0.30,pitch:0.78,zoom:1.02,drag:null,last:0,raf:0};
+const threeCanvas=$('battle3D'),threeCtx=threeCanvas.getContext('2d');
+let threeW=0,threeH=0,threeDpr=1;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function resize3D(){
+  if(!threeCanvas)return;
+  const r=threeCanvas.getBoundingClientRect();if(!r.width||!r.height)return;
+  threeW=r.width;threeH=r.height;threeDpr=Math.min(2,window.devicePixelRatio||1);
+  threeCanvas.width=Math.round(threeW*threeDpr);threeCanvas.height=Math.round(threeH*threeDpr);
+  threeCtx.setTransform(threeDpr,0,0,threeDpr,0,0);
+  draw3D(performance.now());
+}
+function terrainHeight(x,y){
+  const g=(cx,cy,rx,ry,h)=>h*Math.exp(-(((x-cx)/rx)**2+((y-cy)/ry)**2));
+  let z=4+2.4*Math.sin(x*.018)*Math.cos(y*.021)+1.8*Math.sin((x+y)*.014);
+  if(view==='wide'){
+    z+=g(210,185,190,155,104)+g(250,470,220,120,64)+g(370,660,150,115,48)+g(440,80,120,90,25);
+    z+=g(120,335,120,140,24);
+  }else{
+    z+=g(175,120,185,125,104)+g(270,245,210,130,74)+g(920,720,210,160,76)+g(1030,90,170,95,28);
+    z+=g(80,500,150,170,22);
+  }
+  return Math.max(0,z);
+}
+function project3D(x,y,z=0){
+  const dx=x-600,dy=y-400,co=Math.cos(threeDState.yaw),si=Math.sin(threeDState.yaw);
+  const rx=dx*co-dy*si,ry=dx*si+dy*co,cp=Math.cos(threeDState.pitch),sp=Math.sin(threeDState.pitch);
+  // Fit the isometric battlefield to the available viewport instead of leaving it as a small island.
+  const scale=Math.min(threeW/1420,threeH/650)*1.04*threeDState.zoom;
+  return {x:threeW*.5+rx*scale,y:threeH*.515+(ry*sp-z*cp)*scale,depth:ry*cp+z*sp,scale};
+}
+function worldPath(points,zAdd=2){return points.map(([x,y])=>project3D(x,y,terrainHeight(x,y)+zAdd));}
+function pathStroke(points,color,width,dash=[]){
+  if(points.length<2)return;threeCtx.save();threeCtx.beginPath();threeCtx.moveTo(points[0].x,points[0].y);for(let i=1;i<points.length;i++)threeCtx.lineTo(points[i].x,points[i].y);
+  threeCtx.strokeStyle=color;threeCtx.lineWidth=width;threeCtx.lineCap='round';threeCtx.lineJoin='round';threeCtx.setLineDash(dash);threeCtx.stroke();threeCtx.restore();
+}
+function fillPoly3D(vertices,fill,stroke=null,lineWidth=1){
+  const p=vertices.map(v=>project3D(v[0],v[1],v[2]));threeCtx.beginPath();threeCtx.moveTo(p[0].x,p[0].y);for(let i=1;i<p.length;i++)threeCtx.lineTo(p[i].x,p[i].y);threeCtx.closePath();threeCtx.fillStyle=fill;threeCtx.fill();if(stroke){threeCtx.strokeStyle=stroke;threeCtx.lineWidth=lineWidth;threeCtx.stroke();}
+}
+function seeded(n){const v=Math.sin(n*127.1+31.7)*43758.5453;return v-Math.floor(v)}
+const treeSeeds=Array.from({length:72},(_,i)=>({x:40+seeded(i+4)*1120,y:35+seeded(i+91)*730,s:.65+seeded(i+180)*.8}));
+function drawFieldPatch(poly,seed=1){
+  const verts=poly.map(([x,y])=>[x,y,terrainHeight(x,y)+1.5]);
+  fillPoly3D(verts,'rgba(192,174,111,.46)','rgba(119,129,75,.42)',1);
+  for(let i=0;i<5;i++){
+    const a=poly[0],b=poly[1],c=poly[2],u=(i+1)/6;
+    const p1=[a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u];
+    const p2=[c[0]+(b[0]-c[0])*u,c[1]+(b[1]-c[1])*u];
+    pathStroke(worldPath([p1,p2],3),'rgba(237,221,156,.5)',1.2);
+  }
+}
+function drawVillageHouse(x,y,s=1){
+  const z=terrainHeight(x,y),a=project3D(x-10*s,y-7*s,z+2),b=project3D(x+10*s,y-7*s,z+2),c=project3D(x+10*s,y+7*s,z+2),d=project3D(x-10*s,y+7*s,z+2);
+  const top=project3D(x,y,z+15*s),front=project3D(x+10*s,y+7*s,z+11*s),side=project3D(x-10*s,y+7*s,z+11*s);
+  threeCtx.save();threeCtx.fillStyle='rgba(37,48,35,.18)';threeCtx.beginPath();threeCtx.ellipse((a.x+c.x)/2,(a.y+c.y)/2+3*s,14*s,5*s,0,0,Math.PI*2);threeCtx.fill();
+  threeCtx.beginPath();threeCtx.moveTo(a.x,a.y);threeCtx.lineTo(b.x,b.y);threeCtx.lineTo(c.x,c.y);threeCtx.lineTo(d.x,d.y);threeCtx.closePath();threeCtx.fillStyle='#9c835d';threeCtx.fill();
+  threeCtx.beginPath();threeCtx.moveTo(d.x,d.y);threeCtx.lineTo(c.x,c.y);threeCtx.lineTo(front.x,front.y);threeCtx.lineTo(side.x,side.y);threeCtx.closePath();threeCtx.fillStyle='#d3bd91';threeCtx.fill();
+  threeCtx.beginPath();threeCtx.moveTo(a.x,a.y);threeCtx.lineTo(top.x,top.y);threeCtx.lineTo(b.x,b.y);threeCtx.lineTo(c.x,c.y);threeCtx.lineTo(d.x,d.y);threeCtx.closePath();threeCtx.fillStyle='#93644a';threeCtx.fill();threeCtx.strokeStyle='#6e503d';threeCtx.lineWidth=1.1;threeCtx.stroke();
+  threeCtx.beginPath();threeCtx.moveTo(a.x,a.y);threeCtx.lineTo(top.x,top.y);threeCtx.lineTo(b.x,b.y);threeCtx.strokeStyle='#e5c99a';threeCtx.lineWidth=2;threeCtx.stroke();threeCtx.restore();
+}
+function drawRtsGroundDetails(){
+  const fields=view==='wide' ? [
+    [[690,605],[770,585],[805,645],[720,672]],[[500,430],[560,415],[590,455],[520,472]],[[650,280],[700,266],[732,302],[670,320]]
+  ] : [
+    [[175,590],[280,560],[316,621],[205,660]],[[390,610],[505,580],[538,646],[420,682]],[[610,540],[722,510],[760,570],[650,603]],[[745,255],[835,238],[865,284],[770,306]]
+  ];
+  fields.forEach((f,i)=>drawFieldPatch(f,i));
+  const roads=view==='wide' ? [ [[804,700],[735,618],[650,520],[583,429],[598,349],[609,248],[600,140]] ] : [
+    [[150,745],[245,640],[390,545],[465,500],[540,455],[700,400]],
+    [[700,400],[790,370],[850,340],[860,205],[960,210]],
+    [[700,400],[760,465],[930,565],[1015,475]]
+  ];
+  roads.forEach((r,i)=>{const pts=worldPath(r,2.3);pathStroke(pts,'rgba(107,83,51,.36)',Math.max(3,10*project3D(0,0,0).scale));pathStroke(pts,'rgba(224,202,151,.82)',Math.max(1.3,5*project3D(0,0,0).scale),[8,6]);});
+  if(view==='close'){
+    [[115,520,.72],[155,555,.62],[325,690,.75],[575,680,.58],[1035,625,.74],[1100,585,.6],[450,150,.7],[500,120,.56]].forEach(a=>drawVillageHouse(a[0],a[1],a[2]));
+  } else {
+    [[720,665,.62],[675,640,.55],[500,395,.55],[640,295,.55]].forEach(a=>drawVillageHouse(a[0],a[1],a[2]));
+  }
+}
+function drawTerrain(){
+  // Sea / coast in the regional view.
+  if(view==='wide'){
+    fillPoly3D([[780,0,0],[1200,0,0],[1200,800,0],[900,800,0],[760,430,0],[802,255,0]],'#b8dceb','#91c1d4',2);
+    pathStroke(worldPath([[760,0],[770,92],[784,177],[802,255],[817,307],[787,369],[760,430],[756,515],[812,635],[900,800]],2),'#f7fcff',3);
+  } else {
+    fillPoly3D([[1080,-10,0],[1200,-10,0],[1200,810,0],[1110,810,0],[1065,500,0]],'#b4d9eb','#91bfd5',2);
+  }
+  const step=48,triangles=[];
+  for(let y=0;y<800;y+=step){for(let x=0;x<1200;x+=step){
+    const a=[x,y,terrainHeight(x,y)],b=[Math.min(1200,x+step),y,terrainHeight(Math.min(1200,x+step),y)],c=[Math.min(1200,x+step),Math.min(800,y+step),terrainHeight(Math.min(1200,x+step),Math.min(800,y+step))],d=[x,Math.min(800,y+step),terrainHeight(x,Math.min(800,y+step))];
+    triangles.push({v:[a,b,c],depth:(a[1]+b[1]+c[1])/3, h:(a[2]+b[2]+c[2])/3});
+    triangles.push({v:[a,c,d],depth:(a[1]+c[1]+d[1])/3,h:(a[2]+c[2]+d[2])/3});
+  }}
+  triangles.sort((a,b)=>{
+    const da=project3D(600,a.depth,0).depth,db=project3D(600,b.depth,0).depth;return da-db;
+  });
+  triangles.forEach(t=>{
+    const h=t.h;const shade=clamp(h/125,0,1);const rr=Math.round(198-shade*35),gg=Math.round(220-shade*25),bb=Math.round(174-shade*24);const fill=`rgb(${rr},${gg},${bb})`;
+    fillPoly3D(t.v,fill,null,0);
+  });
+  // Hill ridges, shown as elevated contours.
+  const ridgeSets=view==='wide'?[
+    [[38,235],[75,176],[112,185],[155,104],[208,140],[270,72],[323,130],[378,94],[430,155],[470,230]],
+    [[55,455],[105,368],[175,405],[235,345],[296,398],[360,360],[420,430]],
+    [[68,660],[120,595],[185,624],[242,570],[300,620],[360,595],[417,660]]
+  ]:[
+    [[25,235],[75,145],[140,78],[205,35],[260,92],[315,80],[350,135]],
+    [[780,686],[820,610],[890,640],[955,585],[1020,630],[1090,610],[1165,690]]
+  ];
+  ridgeSets.forEach((pts,i)=>{pathStroke(worldPath(pts,terrainHeight(pts[Math.floor(pts.length/2)][0],pts[Math.floor(pts.length/2)][1])+4),i===0?'rgba(82,119,72,.72)':'rgba(103,139,89,.58)',2.4);});
+  // Waterways as raised blue ribbons, with a pale sunlit center.
+  const rivers=view==='wide'?[
+    {p:[[430,380],[500,400],[560,425],[620,438],[685,448]],w:16},
+    {p:[[455,308],[510,325],[570,346],[625,357],[685,365]],w:12},
+    {p:[[495,105],[550,125],[590,145],[640,154],[700,165]],w:14}
+  ]:[
+    {p:[[1110,-30],[1030,110],[1090,245],[1075,505],[1135,830]],w:27},
+    {p:[[105,820],[190,710],[250,600],[300,520],[340,460]],w:15}
+  ];
+  rivers.forEach(r=>{const pts=worldPath(r.p,3);pathStroke(pts,'#579ebd',r.w*project3D(0,0,0).scale/Math.max(.2,Math.min(threeW/1370,threeH/900))*1.45);pathStroke(pts,'#a9d8e9',Math.max(2,r.w*.13),[]);});
+  // Farmland, dirt tracks and small rural roofs give the terrain an RTS-world texture.
+  drawRtsGroundDetails();
+  // Forest clusters with tiny conifer crowns.
+  const zones=view==='wide'?[[65,125,185,85],[160,445,125,75],[375,630,55,45],[260,235,70,45]]:[[95,305,120,82],[430,110,55,42],[950,710,115,60]];
+  let treeId=0;zones.forEach(([cx,cy,rx,ry])=>{for(let i=0;i<20;i++){const u=seeded(treeId+30),v=seeded(treeId+250);treeId++;drawTree3D(cx+(u-.5)*rx*2,cy+(v-.5)*ry*2,.6+u*.55);}});
+  // Rolling contour strokes across the foothills.
+  for(let k=0;k<4;k++){
+    const pts=[];for(let j=0;j<9;j++){const x=35+j*42,y=(view==='wide'?240:160)+k*17+Math.sin(j*.7+k)*8;pts.push([x,y]);}
+    pathStroke(worldPath(pts,terrainHeight(240,180)+k*2),'rgba(84,120,76,.24)',1.1);
+  }
+}
+function drawTree3D(x,y,s=1){
+  const g=project3D(x,y,terrainHeight(x,y));const sc=g.scale*s;threeCtx.save();threeCtx.fillStyle='rgba(38,69,50,.18)';threeCtx.beginPath();threeCtx.ellipse(g.x+3*sc,g.y+2*sc,7*sc,3*sc,0,0,Math.PI*2);threeCtx.fill();
+  threeCtx.strokeStyle='#75593e';threeCtx.lineWidth=Math.max(1.2,2*sc);threeCtx.beginPath();threeCtx.moveTo(g.x,g.y);threeCtx.lineTo(g.x,g.y-12*sc);threeCtx.stroke();
+  threeCtx.fillStyle='#4f8058';threeCtx.beginPath();threeCtx.moveTo(g.x,g.y-30*sc);threeCtx.lineTo(g.x-11*sc,g.y-9*sc);threeCtx.lineTo(g.x+11*sc,g.y-9*sc);threeCtx.closePath();threeCtx.fill();threeCtx.fillStyle='#78a86d';threeCtx.beginPath();threeCtx.moveTo(g.x,g.y-24*sc);threeCtx.lineTo(g.x-8*sc,g.y-9*sc);threeCtx.lineTo(g.x+4*sc,g.y-9*sc);threeCtx.closePath();threeCtx.fill();threeCtx.restore();
+}
+function drawFort3D(x,y,label,burnt=false){
+  const z=terrainHeight(x,y),s=project3D(x,y,z).scale;
+  const corners=[[x-28,y-20],[x+28,y-20],[x+28,y+20],[x-28,y+20]];
+  const top=corners.map(([a,b])=>project3D(a,b,z+16)),base=corners.map(([a,b])=>project3D(a,b,z+1));
+  threeCtx.save();
+  threeCtx.fillStyle='rgba(34,43,31,.25)';threeCtx.beginPath();threeCtx.ellipse(project3D(x,y,z).x,project3D(x,y,z).y+7*s,35*s,12*s,0,0,Math.PI*2);threeCtx.fill();
+  // Dark stone footprint, front wall, side wall and raised parapet.
+  threeCtx.beginPath();threeCtx.moveTo(base[0].x,base[0].y);for(let i=1;i<4;i++)threeCtx.lineTo(base[i].x,base[i].y);threeCtx.closePath();threeCtx.fillStyle=burnt?'#766d65':'#8f8064';threeCtx.fill();
+  threeCtx.beginPath();threeCtx.moveTo(base[2].x,base[2].y);threeCtx.lineTo(base[3].x,base[3].y);threeCtx.lineTo(top[3].x,top[3].y);threeCtx.lineTo(top[2].x,top[2].y);threeCtx.closePath();threeCtx.fillStyle=burnt?'#928078':'#b9a27b';threeCtx.fill();
+  threeCtx.beginPath();threeCtx.moveTo(base[1].x,base[1].y);threeCtx.lineTo(base[2].x,base[2].y);threeCtx.lineTo(top[2].x,top[2].y);threeCtx.lineTo(top[1].x,top[1].y);threeCtx.closePath();threeCtx.fillStyle=burnt?'#655d59':'#927b58';threeCtx.fill();
+  threeCtx.beginPath();threeCtx.moveTo(top[0].x,top[0].y);for(let i=1;i<4;i++)threeCtx.lineTo(top[i].x,top[i].y);threeCtx.closePath();threeCtx.fillStyle=burnt?'#a08b80':'#d8c59b';threeCtx.fill();threeCtx.strokeStyle='#594e3c';threeCtx.lineWidth=Math.max(1,1.5*s);threeCtx.stroke();
+  // Crenellations on the visible wall.
+  for(let i=0;i<5;i++){const u=(i+.5)/5,px=top[3].x+(top[2].x-top[3].x)*u,py=top[3].y+(top[2].y-top[3].y)*u;threeCtx.fillStyle=burnt?'#746760':'#9f8558';threeCtx.fillRect(px-2.2*s,py-4*s,4.4*s,5*s);}
+  const gate=project3D(x,y+20,z+6);threeCtx.fillStyle='#493d31';threeCtx.beginPath();threeCtx.moveTo(gate.x-5*s,gate.y+1*s);threeCtx.lineTo(gate.x-5*s,gate.y-7*s);threeCtx.quadraticCurveTo(gate.x,gate.y-14*s,gate.x+5*s,gate.y-7*s);threeCtx.lineTo(gate.x+5*s,gate.y+1*s);threeCtx.closePath();threeCtx.fill();
+  // Enemy pennant over the stronghold, removed after the fort falls.
+  const flag=project3D(x+5,y-4,z+35);threeCtx.strokeStyle='#594531';threeCtx.lineWidth=Math.max(1.2,2*s);threeCtx.beginPath();threeCtx.moveTo(flag.x,flag.y+13*s);threeCtx.lineTo(flag.x,flag.y-16*s);threeCtx.stroke();threeCtx.fillStyle=burnt?'#867d75':'#315c83';threeCtx.beginPath();threeCtx.moveTo(flag.x,flag.y-15*s);threeCtx.lineTo(flag.x+16*s,flag.y-11*s);threeCtx.lineTo(flag.x,flag.y-5*s);threeCtx.closePath();threeCtx.fill();
+  const lab=project3D(x,y,z+43);threeCtx.font=`900 ${Math.max(10,12*s)}px Georgia,serif`;threeCtx.textAlign='center';threeCtx.lineWidth=3.5;threeCtx.strokeStyle='rgba(248,245,224,.96)';threeCtx.strokeText(label,lab.x,lab.y-4*s);threeCtx.fillStyle=burnt?'#665b52':'#4d4230';threeCtx.fillText(label,lab.x,lab.y-4*s);threeCtx.restore();
+  if(burnt&&current>=6){threeCtx.save();for(let i=0;i<4;i++){const q=project3D(x-10+i*7,y-7,z+29+i*5);threeCtx.fillStyle=`rgba(78,67,58,${.16+i*.025})`;threeCtx.beginPath();threeCtx.arc(q.x,q.y,3*s+i,0,Math.PI*2);threeCtx.fill();}threeCtx.restore();}
+}
+function drawCity3D(x,y,name){const p=project3D(x,y,terrainHeight(x,y)+3),s=p.scale;threeCtx.save();threeCtx.fillStyle='#fff3d2';threeCtx.strokeStyle='#8b5a43';threeCtx.lineWidth=2*s;threeCtx.beginPath();threeCtx.arc(p.x,p.y,8*s,0,Math.PI*2);threeCtx.fill();threeCtx.stroke();threeCtx.fillStyle='#bd3d42';threeCtx.beginPath();threeCtx.arc(p.x,p.y,3.5*s,0,Math.PI*2);threeCtx.fill();threeCtx.font=`800 ${Math.max(10,15*s)}px Segoe UI,Arial`;threeCtx.textAlign='center';threeCtx.lineWidth=4;threeCtx.strokeStyle='rgba(245,250,242,.96)';threeCtx.strokeText(name,p.x,p.y-15*s);threeCtx.fillStyle='#29485c';threeCtx.fillText(name,p.x,p.y-15*s);threeCtx.restore();}
+function drawRoute3D(){
+  const group=view==='wide'?el.wide:el.close;const routes=[...group.querySelectorAll('.route[data-step="'+current+'"]')].filter(r=>r.style.display!=='none'&&(!r.dataset.force||forcesVisible));
+  routes.forEach(route=>{
+    const path=route.querySelector('.trace');if(!path)return;let pts=[];const len=path.getTotalLength(),n=Math.max(12,Math.ceil(len/18));for(let i=0;i<=n;i++){const q=path.getPointAtLength(len*i/n);pts.push([q.x,q.y]);}
+    const projected=worldPath(pts,5);let color='#c92f3a';if(route.classList.contains('retreat'))color='#6f7f8c';else if(route.classList.contains('feint'))color='#247db3';else if(route.classList.contains('force-bao'))color='#d97732';else if(route.classList.contains('force-long'))color='#784a60';
+    pathStroke(projected,'rgba(255,255,255,.85)',7);pathStroke(projected,color,4,route.classList.contains('retreat')?[8,6]:route.classList.contains('feint')?[3,5]:[]);
+    if(!route.classList.contains('encircle')){const a=projected[projected.length-2],b=projected[projected.length-1],ang=Math.atan2(b.y-a.y,b.x-a.x);threeCtx.save();threeCtx.translate(b.x,b.y);threeCtx.rotate(ang);threeCtx.fillStyle=color;threeCtx.strokeStyle='#fff';threeCtx.lineWidth=2;threeCtx.beginPath();threeCtx.moveTo(0,0);threeCtx.lineTo(-17,-9);threeCtx.lineTo(-12,0);threeCtx.lineTo(-17,9);threeCtx.closePath();threeCtx.fill();threeCtx.stroke();threeCtx.restore();}
+  });
+}
+function drawMiniSoldier(x,y,team,heading,phase,t,walking=true){
+  const red=team==='red',base=project3D(x,y,terrainHeight(x,y)+3),s=base.scale*1.13;
+  const stride=walking?Math.sin(t*6+phase)*2.7:0,attack=Math.sin(t*7+phase),f=[Math.cos(heading),Math.sin(heading)],l=[-f[1],f[0]];
+  const at=(forward,side,up)=>project3D(x+f[0]*(forward+stride)+l[0]*side,y+f[1]*(forward+stride)+l[1]*side,terrainHeight(x,y)+3+up);
+  const foot=at(0,0,0),hip=at(0,0,8),shoulder=at(1,0,17),head=at(2,0,24),legA=at(4,-4,0),legB=at(-4,4,0),armL=at(5,-7,14),armR=at(6,7,14);
+  const cloth=red?'#a72e39':'#315b83',light=red?'#d6a54c':'#91a9bb',dark=red?'#63242c':'#1e3d5d';
+  threeCtx.save();threeCtx.lineCap='round';threeCtx.lineJoin='round';
+  // Ground shadow and a tiny team-coloured selection ring.
+  threeCtx.fillStyle='rgba(26,39,29,.27)';threeCtx.beginPath();threeCtx.ellipse(foot.x+2*s,foot.y+2*s,7.8*s,3.3*s,0,0,Math.PI*2);threeCtx.fill();
+  threeCtx.strokeStyle=red?'rgba(192,54,58,.55)':'rgba(50,93,133,.48)';threeCtx.lineWidth=Math.max(1,1.1*s);threeCtx.beginPath();threeCtx.ellipse(foot.x,foot.y+1*s,7*s,2.8*s,0,0,Math.PI*2);threeCtx.stroke();
+  // Legs with articulated marching motion.
+  threeCtx.strokeStyle=dark;threeCtx.lineWidth=Math.max(1.8,3.2*s);threeCtx.beginPath();threeCtx.moveTo(hip.x,hip.y);threeCtx.lineTo(legA.x,legA.y);threeCtx.moveTo(hip.x,hip.y);threeCtx.lineTo(legB.x,legB.y);threeCtx.stroke();
+  // Armour silhouette and layered tunic.
+  threeCtx.fillStyle=dark;threeCtx.beginPath();threeCtx.moveTo(shoulder.x-5*s,shoulder.y-1*s);threeCtx.lineTo(shoulder.x+5*s,shoulder.y-1*s);threeCtx.lineTo(hip.x+5*s,hip.y+3*s);threeCtx.lineTo(hip.x-5*s,hip.y+3*s);threeCtx.closePath();threeCtx.fill();
+  threeCtx.fillStyle=cloth;threeCtx.beginPath();threeCtx.moveTo(shoulder.x-4.5*s,shoulder.y);threeCtx.lineTo(shoulder.x+4.5*s,shoulder.y);threeCtx.lineTo(hip.x+5*s,hip.y+1*s);threeCtx.lineTo(hip.x-5*s,hip.y+1*s);threeCtx.closePath();threeCtx.fill();
+  threeCtx.strokeStyle=light;threeCtx.lineWidth=Math.max(1,1.25*s);threeCtx.beginPath();threeCtx.moveTo(shoulder.x-3*s,shoulder.y+3*s);threeCtx.lineTo(hip.x+3*s,hip.y-1*s);threeCtx.stroke();
+  // Arms and broad shield.
+  threeCtx.strokeStyle=dark;threeCtx.lineWidth=Math.max(2,3.2*s);threeCtx.beginPath();threeCtx.moveTo(shoulder.x,shoulder.y+2*s);threeCtx.lineTo(armL.x,armL.y);threeCtx.moveTo(shoulder.x,shoulder.y+2*s);threeCtx.lineTo(armR.x,armR.y);threeCtx.stroke();
+  threeCtx.fillStyle=red?'#a77d42':'#8298a8';threeCtx.strokeStyle='#f4e5bd';threeCtx.lineWidth=Math.max(.8,1*s);threeCtx.beginPath();threeCtx.ellipse(armL.x,armL.y+2*s,4.5*s,6.2*s,-.18,0,Math.PI*2);threeCtx.fill();threeCtx.stroke();
+  threeCtx.strokeStyle=red?'#e2bd75':'#c1d3dc';threeCtx.lineWidth=Math.max(.7,.9*s);threeCtx.beginPath();threeCtx.moveTo(armL.x,armL.y-3*s);threeCtx.lineTo(armL.x,armL.y+7*s);threeCtx.stroke();
+  // Face, helmet and plume.
+  threeCtx.fillStyle='#d6a47d';threeCtx.strokeStyle='#5a4634';threeCtx.lineWidth=Math.max(.8,1*s);threeCtx.beginPath();threeCtx.arc(head.x,head.y,Math.max(2.7,4*s),0,Math.PI*2);threeCtx.fill();threeCtx.stroke();
+  threeCtx.fillStyle=red?'#c69a45':'#9aaebb';threeCtx.beginPath();threeCtx.moveTo(head.x-5*s,head.y-1*s);threeCtx.quadraticCurveTo(head.x,head.y-10*s,head.x+5*s,head.y-1*s);threeCtx.lineTo(head.x+4*s,head.y+1*s);threeCtx.lineTo(head.x-4*s,head.y+1*s);threeCtx.closePath();threeCtx.fill();
+  threeCtx.strokeStyle=red?'#f0d18b':'#c7dce5';threeCtx.lineWidth=Math.max(1,1.4*s);threeCtx.beginPath();threeCtx.moveTo(head.x,head.y-8*s);threeCtx.quadraticCurveTo(head.x+4*s,head.y-13*s+attack*1.5*s,head.x+7*s,head.y-9*s);threeCtx.stroke();
+  // Weapon: spear for alternating ranks, curved sword for the others.
+  const spear=phase%3<1.5,tip=project3D(x+f[0]*(spear?31:24)+l[0]*(8+attack*6),y+f[1]*(spear?31:24)+l[1]*(8+attack*6),terrainHeight(x,y)+27+Math.abs(attack)*3);
+  threeCtx.strokeStyle='#715033';threeCtx.lineWidth=Math.max(1.3,2*s);threeCtx.beginPath();threeCtx.moveTo(armR.x,armR.y);threeCtx.lineTo(tip.x,tip.y);threeCtx.stroke();
+  threeCtx.strokeStyle='#e9e2ce';threeCtx.lineWidth=Math.max(1,1.5*s);threeCtx.beginPath();threeCtx.moveTo(tip.x,tip.y);threeCtx.lineTo(tip.x+f[0]*5*s,tip.y+f[1]*5*s-2*s);threeCtx.stroke();
+  if(!spear){threeCtx.strokeStyle='rgba(255,224,143,.75)';threeCtx.lineWidth=Math.max(1,1.2*s);threeCtx.beginPath();threeCtx.arc(shoulder.x+5*s,shoulder.y-4*s,7*s,-1.2,.65);threeCtx.stroke();}
+  threeCtx.restore();
+}
+function drawFormationStandard(cx,cy,team,heading,t){
+  const z=terrainHeight(cx,cy)+4,p=project3D(cx,cy,z+48),red=team==='red',wave=Math.sin(t*3.1)*3;
+  threeCtx.save();threeCtx.strokeStyle='#594632';threeCtx.lineWidth=2.1;threeCtx.beginPath();threeCtx.moveTo(p.x,p.y+7);threeCtx.lineTo(p.x,p.y-26);threeCtx.stroke();
+  threeCtx.fillStyle=red?'#a92e39':'#315d86';threeCtx.strokeStyle=red?'#f0ce82':'#cfdae0';threeCtx.lineWidth=1.2;threeCtx.beginPath();threeCtx.moveTo(p.x,p.y-25);threeCtx.quadraticCurveTo(p.x+10,p.y-22+wave,p.x+19,p.y-19);threeCtx.lineTo(p.x+3,p.y-10+wave*.4);threeCtx.lineTo(p.x,p.y-13);threeCtx.closePath();threeCtx.fill();threeCtx.stroke();
+  threeCtx.fillStyle=red?'#f2d18a':'#dbe6ec';threeCtx.beginPath();threeCtx.arc(p.x+5,p.y-19,2.3,0,Math.PI*2);threeCtx.fill();threeCtx.restore();
+}
+function formation(cx,cy,count,team,heading,t,advance=0){
+  const cols=team==='red'?7:7,rows=Math.ceil(count/cols),l=[-Math.sin(heading),Math.cos(heading)];
+  const march=Math.sin(t*1.35+(team==='red'?0:Math.PI))*(current>=6?5:2.3);
+  for(let i=0;i<count;i++){
+    const row=Math.floor(i/cols),col=i%cols,side=(col-(cols-1)/2)*20,back=(row-(rows-1)/2)*20;
+    const x=cx+l[0]*side-Math.cos(heading)*back+Math.cos(heading)*(advance+march);
+    const y=cy+l[1]*side-Math.sin(heading)*back+Math.sin(heading)*(advance+march);
+    drawMiniSoldier(x,y,team,heading,i*.67,t,true);
+  }
+  drawFormationStandard(cx-Math.cos(heading)*((rows-1)*10+12),cy-Math.sin(heading)*((rows-1)*10+12),team,heading,t);
+}
+function battlePlan(){
+  if(view==='wide'){
+    if(current<=1)return {groups:[{x:790,y:690,n:12,team:'red',a:-2.25},{x:600,y:175,n:10,team:'blue',a:1.5}]};
+    if(current===2)return {groups:[{x:730,y:620,n:22,team:'red',a:-2.15,advance:8},{x:600,y:175,n:10,team:'blue',a:1.5}]};
+    if(current===3)return {groups:[{x:590,y:430,n:24,team:'red',a:-1.5},{x:605,y:180,n:10,team:'blue',a:1.5}]};
+    if(current===4)return {groups:[{x:610,y:250,n:20,team:'red',a:-1.6},{x:600,y:185,n:18,team:'blue',a:1.45}]};
+    return {groups:[{x:610,y:275,n:26,team:'red',a:-1.6},{x:600,y:185,n:12,team:'blue',a:1.45}]};
+  }
+  const p={
+    6:[{x:470,y:500,n:24,team:'red',a:-.8,adv:2},{x:540,y:455,n:18,team:'blue',a:2.3}],
+    7:[{x:650,y:430,n:26,team:'red',a:-.25,adv:3},{x:710,y:395,n:18,team:'blue',a:2.9}],
+    8:[{x:670,y:460,n:20,team:'red',a:-.7,force:'main'},{x:350,y:330,n:15,team:'red',a:-.5,force:'long'},{x:940,y:550,n:14,team:'red',a:-2.6,force:'bao'},{x:820,y:340,n:24,team:'blue',a:2.3}],
+    9:[{x:760,y:245,n:26,team:'red',a:-.45,adv:5,force:'long'},{x:860,y:205,n:18,team:'blue',a:2.7}],
+    10:[{x:755,y:425,n:30,team:'red',a:-.8,adv:5,force:'main'},{x:850,y:345,n:24,team:'blue',a:2.35}],
+    11:[{x:930,y:360,n:25,team:'red',a:-.8,adv:6,force:'main'},{x:1000,y:430,n:17,team:'blue',a:.9}],
+    12:[{x:935,y:240,n:30,team:'red',a:-.7,force:'main'},{x:1080,y:195,n:8,team:'blue',a:.2}]
+  };
+  return {groups:p[current]||p[6]};
+}
+function drawSoldierArmies(t){
+  const plan=battlePlan();plan.groups.forEach(g=>{
+    if(g.team==='blue'&&!enemyVisible)return;
+    if(g.team==='red'&&g.force&&!forcesVisible)return;
+    formation(g.x,g.y,g.n,g.team,g.a,t,g.adv||0);
+  });
+  // Small glints mark shield/sword contact; no gore or graphic injury.
+  if(view==='close'&&current>=6&&current<=11){
+    const centers={6:[520,472],7:[690,400],8:[820,370],9:[830,225],10:[845,360],11:[980,390]};const [x,y]=centers[current];
+    for(let i=0;i<4;i++){const phase=t*3+i*1.57;const p=project3D(x+Math.cos(phase)*12,y+Math.sin(phase)*9,terrainHeight(x,y)+35+Math.sin(phase)*3);threeCtx.save();threeCtx.strokeStyle='rgba(255,215,113,.88)';threeCtx.lineWidth=1.7;threeCtx.beginPath();threeCtx.moveTo(p.x-3,p.y);threeCtx.lineTo(p.x+3,p.y);threeCtx.moveTo(p.x,p.y-3);threeCtx.lineTo(p.x,p.y+3);threeCtx.stroke();threeCtx.restore();}
+  }
+}
+function drawMapStructures(){
+  if(view==='wide'){
+    drawCity3D(804,700,'PHÚ XUÂN');drawCity3D(583,429,'NGHỆ AN');drawCity3D(598,349,'BIỆN SƠN');drawCity3D(609,248,'TAM ĐIỆP');drawFort3D(600,180,'THĂNG LONG',false);
+  }else{
+    const forts=[
+      [390,545,'GIÁN KHẨU',6],[465,500,'NGUYỆT QUYẾT',6],[540,455,'NHẬT TẢO',6],[700,400,'HÀ HỒI',7],[860,205,'KHƯƠNG THƯỢNG',9],[850,340,'NGỌC HỒI',10],[960,210,'VĂN ĐIỂN',11]
+    ];
+    forts.forEach(([x,y,n,fall])=>drawFort3D(x,y,n,current>=fall));
+    drawCity3D(960,210,'THĂNG LONG');
+    // Small command tents near the three Tây Sơn force assembly points.
+    [[690,485,'QT'],[1015,475,'BẢO'],[490,285,'LONG']].forEach(([x,y,l])=>{const p=project3D(x,y,terrainHeight(x,y)+5);threeCtx.fillStyle='#a82f3c';threeCtx.beginPath();threeCtx.moveTo(p.x,p.y-13);threeCtx.lineTo(p.x-8,p.y+1);threeCtx.lineTo(p.x+8,p.y+1);threeCtx.closePath();threeCtx.fill();threeCtx.font='700 10px Segoe UI';threeCtx.textAlign='center';threeCtx.fillStyle='#fff';threeCtx.fillText(l,p.x,p.y-2);});
+  }
+}
+function rtsRoundRect(x,y,w,h,r,fill,stroke){
+  threeCtx.beginPath();threeCtx.roundRect(x,y,w,h,r);threeCtx.fillStyle=fill;threeCtx.fill();if(stroke){threeCtx.strokeStyle=stroke;threeCtx.lineWidth=1;threeCtx.stroke();}
+}
+function drawRtsMiniMap(x,y,w,h){
+  threeCtx.save();rtsRoundRect(x-4,y-4,w+8,h+8,7,'rgba(24,37,27,.9)','#d1ae69');
+  threeCtx.beginPath();threeCtx.roundRect(x,y,w,h,3);threeCtx.clip();threeCtx.fillStyle='#93ae78';threeCtx.fillRect(x,y,w,h);
+  // schematic coast and rivers
+  threeCtx.fillStyle='#78b5cc';threeCtx.beginPath();threeCtx.moveTo(x+w*.74,y);threeCtx.lineTo(x+w,y);threeCtx.lineTo(x+w,y+h);threeCtx.lineTo(x+w*.86,y+h);threeCtx.lineTo(x+w*.75,y+h*.55);threeCtx.closePath();threeCtx.fill();
+  threeCtx.strokeStyle='#4f9abb';threeCtx.lineWidth=2;threeCtx.beginPath();threeCtx.moveTo(x+w*.2,y+h*.7);threeCtx.quadraticCurveTo(x+w*.43,y+h*.5,x+w*.61,y+h*.57);threeCtx.stroke();
+  const pts=view==='wide'?[[804,700],[583,429],[598,349],[609,248],[600,140]]:[[245,640],[390,545],[540,455],[700,400],[850,340],[960,210],[1015,475]];
+  threeCtx.strokeStyle='rgba(246,225,168,.9)';threeCtx.lineWidth=1.4;threeCtx.beginPath();pts.forEach((p,i)=>{const xx=x+p[0]/1200*w,yy=y+p[1]/800*h;i?threeCtx.lineTo(xx,yy):threeCtx.moveTo(xx,yy)});threeCtx.stroke();
+  const plan=battlePlan();plan.groups.forEach(g=>{if(g.team==='blue'&&!enemyVisible)return;if(g.team==='red'&&g.force&&!forcesVisible)return;threeCtx.fillStyle=g.team==='red'?'#c83b3d':'#345f90';threeCtx.strokeStyle='#f7edce';threeCtx.lineWidth=1;threeCtx.beginPath();threeCtx.arc(x+g.x/1200*w,y+g.y/800*h,g.team==='red'?3.5:3,0,Math.PI*2);threeCtx.fill();threeCtx.stroke();});
+  threeCtx.strokeStyle='rgba(255,244,211,.55)';threeCtx.lineWidth=1;threeCtx.strokeRect(x,y,w,h);threeCtx.restore();
+}
+function draw3DHud(){
+  const w=threeW,h=threeH,small=w<560,stage=(milestones[current-1]?.stage||'CHIẾN DỊCH').toUpperCase(),title=(milestones[current-1]?.title||'CHIẾN TRƯỜNG').toUpperCase();
+  threeCtx.save();
+  // top-left command plaque
+  const cardW=Math.min(small?w-150:340,340),cardH=small?47:58;
+  rtsRoundRect(14,13,cardW,cardH,6,'rgba(25,42,31,.91)','#c9a45c');
+  threeCtx.fillStyle='#c83a3f';threeCtx.beginPath();threeCtx.moveTo(28,25);threeCtx.lineTo(39,19);threeCtx.lineTo(50,25);threeCtx.lineTo(50,39);threeCtx.lineTo(39,45);threeCtx.lineTo(28,39);threeCtx.closePath();threeCtx.fill();
+  threeCtx.strokeStyle='#f1d58f';threeCtx.lineWidth=1.4;threeCtx.beginPath();threeCtx.moveTo(39,23);threeCtx.lineTo(39,40);threeCtx.moveTo(33,28);threeCtx.lineTo(45,35);threeCtx.stroke();
+  threeCtx.textAlign='left';threeCtx.fillStyle='#f4dfab';threeCtx.font=`900 ${small?9:11}px Georgia,serif`;threeCtx.fillText('QUANG TRUNG  ·  SA BÀN 1789',59,small?29:31);
+  threeCtx.fillStyle='#f9f4df';threeCtx.font=`700 ${small?8:10}px Segoe UI,Arial`;threeCtx.fillText(`${String(current).padStart(2,'0')} / 12  ·  ${stage}`,59,small?43:49);
+  // upper-right battlefield minimap
+  const mmW=small?104:150,mmH=small?70:100;drawRtsMiniMap(w-mmW-19,16,mmW,mmH);
+  threeCtx.textAlign='center';threeCtx.fillStyle='#fff2ca';threeCtx.font=`800 ${small?7:8}px Georgia,serif`;threeCtx.fillText('BẢN ĐỒ PHỤ',w-mmW/2-19,mmH+27);
+  // bottom command deck
+  const deckY=h-(small?57:69),deckH=small?43:53,deckW=Math.min(w-28,small?360:450);
+  rtsRoundRect(14,deckY,deckW,deckH,6,'rgba(24,39,29,.91)','#c9a45c');
+  threeCtx.textAlign='left';threeCtx.fillStyle='#f4dfab';threeCtx.font=`900 ${small?8:10}px Georgia,serif`;threeCtx.fillText(title.length>38?title.slice(0,36)+'…':title,26,deckY+17);
+  const labels=[['#c33b40','TÂY SƠN'],['#37658f','QUÂN THANH']];
+  labels.forEach((it,i)=>{const xx=26+i*(small?95:126);threeCtx.fillStyle=it[0];threeCtx.beginPath();threeCtx.arc(xx+4,deckY+(small?31:37),4,0,Math.PI*2);threeCtx.fill();threeCtx.fillStyle='#eee6ce';threeCtx.font=`800 ${small?7:8}px Segoe UI,Arial`;threeCtx.fillText(it[1],xx+13,deckY+(small?34:40));});
+  // compass and command hint
+  const cx=w-38,cy=h-(small?76:92);threeCtx.textAlign='center';threeCtx.fillStyle='rgba(27,45,34,.85)';threeCtx.beginPath();threeCtx.arc(cx,cy,17,0,Math.PI*2);threeCtx.fill();threeCtx.strokeStyle='#d3b46e';threeCtx.lineWidth=1;threeCtx.stroke();
+  threeCtx.fillStyle='#f3d99d';threeCtx.font='900 13px Georgia,serif';threeCtx.fillText('N',cx,cy-4);threeCtx.beginPath();threeCtx.moveTo(cx,cy-1);threeCtx.lineTo(cx-5,cy+8);threeCtx.lineTo(cx,cy+5);threeCtx.lineTo(cx+5,cy+8);threeCtx.closePath();threeCtx.fill();
+  threeCtx.restore();
+}
+function draw3D(now=performance.now()){
+  if(!threeCtx||!threeW||!threeH)return;
+  const t=now/1000;threeCtx.clearRect(0,0,threeW,threeH);
+  const bg=threeCtx.createLinearGradient(0,0,0,threeH);bg.addColorStop(0,'#b8d0d7');bg.addColorStop(.38,'#d9e4c5');bg.addColorStop(1,'#9eb780');threeCtx.fillStyle=bg;threeCtx.fillRect(0,0,threeW,threeH);
+  // soft cloud bands and a warm horizon wash
+  threeCtx.save();threeCtx.globalAlpha=.16;threeCtx.fillStyle='#fffdf0';for(let i=0;i<4;i++){const xx=((i*193+t*4)%(threeW+180))-90;threeCtx.beginPath();threeCtx.ellipse(xx,46+i*19,72,10,0,0,Math.PI*2);threeCtx.fill();}threeCtx.restore();
+  drawTerrain();drawRoute3D();drawMapStructures();drawSoldierArmies(t);drawBattleEffects(t);draw3DHud();
+}
+function drawBattleEffects(t){
+  if(view!=='close'||current<6||current>11)return;
+  const centers={6:[520,472],7:[690,400],8:[820,370],9:[830,225],10:[845,360],11:[980,390]},[x,y]=centers[current];
+  // Dust puffs and brief golden contact sparks, stylised and non-graphic.
+  for(let i=0;i<7;i++){
+    const phase=t*1.6+i*1.17,q=project3D(x+Math.cos(phase)*18,y+Math.sin(phase)*13,terrainHeight(x,y)+10+(i%3)*4);
+    threeCtx.fillStyle=`rgba(215,190,139,${.12+.09*(.5+.5*Math.sin(phase))})`;threeCtx.beginPath();threeCtx.arc(q.x,q.y,3+(i%3)*1.5,0,Math.PI*2);threeCtx.fill();
+  }
+  for(let i=0;i<3;i++){
+    const phase=t*4+i*2.1,q=project3D(x+Math.sin(phase)*13,y+Math.cos(phase)*9,terrainHeight(x,y)+33+Math.sin(phase)*3);
+    threeCtx.strokeStyle='rgba(255,221,133,.88)';threeCtx.lineWidth=1.8;threeCtx.beginPath();threeCtx.moveTo(q.x-4,q.y);threeCtx.lineTo(q.x+4,q.y);threeCtx.moveTo(q.x,q.y-4);threeCtx.lineTo(q.x,q.y+4);threeCtx.stroke();
+  }
+}
+function animate3D(now){if(!threeDState.on)return;if(now-threeDState.last>30){draw3D(now);threeDState.last=now;}threeDState.raf=requestAnimationFrame(animate3D);}
+function set3DMode(on){
+  threeDState.on=!!on;const stage=$('mapStage'),btn=$('threeDBtn'),canvas=$('battle3D');
+  stage.classList.toggle('is-3d',threeDState.on);btn.classList.toggle('active',threeDState.on);btn.setAttribute('aria-pressed',String(threeDState.on));
+  if(threeDState.on){canvas.style.removeProperty('display');resize3D();threeDState.last=0;cancelAnimationFrame(threeDState.raf);threeDState.raf=requestAnimationFrame(animate3D);showToast('Sa bàn RTS đã mở · Kéo để xoay, cuộn để phóng');}
+  else{cancelAnimationFrame(threeDState.raf);canvas.style.display='none';showToast('Đã trở về lược đồ chiến dịch 2D');}
+}
+function reset3D(){threeDState.yaw=-.30;threeDState.pitch=.78;threeDState.zoom=1.02;threeDState.drag=null;draw3D();}
+function bind3DControls(){
+  const canvas=threeCanvas;
+  canvas.addEventListener('pointerdown',e=>{if(!threeDState.on)return;threeDState.drag={x:e.clientX,y:e.clientY,yaw:threeDState.yaw,pitch:threeDState.pitch};canvas.setPointerCapture(e.pointerId);canvas.classList.add('dragging');});
+  canvas.addEventListener('pointermove',e=>{if(!threeDState.drag)return;const d=threeDState.drag;threeDState.yaw=d.yaw+(e.clientX-d.x)*.006;threeDState.pitch=clamp(d.pitch+(e.clientY-d.y)*.004,.42,1.28);});
+  const end=()=>{threeDState.drag=null;canvas.classList.remove('dragging')};canvas.addEventListener('pointerup',end);canvas.addEventListener('pointercancel',end);canvas.addEventListener('lostpointercapture',end);
+  canvas.addEventListener('wheel',e=>{if(!threeDState.on)return;e.preventDefault();threeDState.zoom=clamp(threeDState.zoom*(e.deltaY<0?1.09:.92),.58,2.25);},{passive:false});
+  $('threeDBtn').addEventListener('click',()=>set3DMode(!threeDState.on));$('threeResetBtn').addEventListener('click',reset3D);
+  $('zoomInBtn').addEventListener('click',()=>{if(threeDState.on)threeDState.zoom=clamp(threeDState.zoom*1.14,.58,2.25);});
+  $('zoomOutBtn').addEventListener('click',()=>{if(threeDState.on)threeDState.zoom=clamp(threeDState.zoom/1.14,.58,2.25);});
+  window.addEventListener('resize',()=>{if(threeDState.on)resize3D()});
+  bind3DControls._bound=true;
+}
+bind3DControls();
+
+function buildTimeline(){milestones.forEach(m=>{const b=document.createElement('button');b.type='button';b.className='time-dot';b.textContent=String(m.id).padStart(2,'0');b.title=`Mốc ${m.id}: ${m.time} · ${m.title}`;b.setAttribute('aria-label',`Đến mốc ${m.id}: ${m.title}`);b.addEventListener('click',()=>{stop();goTo(m.id)});el.timeline.appendChild(b)});}
+function arrowColor(route){
+  if(route.classList.contains('retreat')) return '#738695';
+  if(route.classList.contains('encircle')) return null; // Vòng vây không có hướng tiến, không đặt đầu tên.
+  if(route.classList.contains('feint')) return '#287db2';
+  if(route.classList.contains('force-bao')) return '#d97732';
+  if(route.classList.contains('force-long')) return '#784a60';
+  return '#c92f3a';
+}
+function drawArrowHead(path,color,offset=0){
+  const total=path.getTotalLength();
+  const tipDistance=Math.max(0,total-offset);
+  const tip=path.getPointAtLength(tipDistance);
+  const back=path.getPointAtLength(Math.max(0,tipDistance-26));
+  let dx=tip.x-back.x,dy=tip.y-back.y;
+  const mag=Math.hypot(dx,dy)||1;dx/=mag;dy/=mag;
+  const px=-dy,py=dx;
+  // Đầu tên lớn, bè rộng: dễ nhận ra ở toàn cảnh nhưng không che cả tuyến khi zoom.
+  const headLength=44,halfWidth=23,wingAt=headLength*.84,notchAt=headLength*.42;
+  const baseX=tip.x-dx*wingAt,baseY=tip.y-dy*wingAt;
+  const notchX=tip.x-dx*notchAt,notchY=tip.y-dy*notchAt;
+  const points=[
+    `${tip.x.toFixed(2)},${tip.y.toFixed(2)}`,
+    `${(baseX+px*halfWidth).toFixed(2)},${(baseY+py*halfWidth).toFixed(2)}`,
+    `${notchX.toFixed(2)},${notchY.toFixed(2)}`,
+    `${(baseX-px*halfWidth).toFixed(2)},${(baseY-py*halfWidth).toFixed(2)}`
+  ].join(' ');
+  const poly=document.createElementNS('http://www.w3.org/2000/svg','polygon');
+  poly.setAttribute('points',points);poly.setAttribute('fill',color);poly.setAttribute('class','route-arrow');
+  return poly;
+}
+function syncArrowOverlay(activeRoutes){
+  const layer=$('arrowOverlay');if(!layer)return;
+  layer.replaceChildren();
+  requestAnimationFrame(()=>{
+    const routes=activeRoutes.filter(r=>r.style.display!=='none'&&!r.classList.contains('encircle'));
+    // Gom các đầu tuyến cùng đổ về một điểm và tách đầu tên dọc theo đường để chúng không đè lên nhau.
+    const clusters=[];
+    routes.forEach(r=>{
+      const path=r.querySelector('.trace');if(!path)return;
+      try{
+        const end=path.getPointAtLength(path.getTotalLength());
+        let cluster=clusters.find(c=>Math.hypot(c.x-end.x,c.y-end.y)<16);
+        if(!cluster){cluster={x:end.x,y:end.y,items:[]};clusters.push(cluster)}
+        cluster.items.push({route:r,path});
+      }catch(e){}
+    });
+    clusters.forEach(cluster=>cluster.items.forEach((item,index)=>{
+      const color=arrowColor(item.route);if(!color)return;
+      const offset=cluster.items.length>1?index*34:0;
+      try{layer.appendChild(drawArrowHead(item.path,color,offset))}catch(e){}
+    }));
+  });
+}
+function refreshVisibleArrows(){
+  const group=view==='wide'?el.wide:el.close;
+  syncArrowOverlay([...group.querySelectorAll('.route[data-step="'+current+'"]')]);
+}
+function updateRoutes(){
+  const group=view==='wide'?el.wide:el.close;
+  document.querySelectorAll('.route').forEach(r=>{
+    r.classList.remove('visible','past','active');
+    if(r.closest('#wideMap')!==el.wide && r.closest('#closeMap')!==el.close) return;
+    // Chỉ giữ tuyến của mốc hiện tại để bản đồ không bị chồng các đường cũ.
+    if(Number(r.dataset.step)===current){r.classList.add('visible','active');}
+  });
+  document.querySelectorAll('[data-force]').forEach(r=>{
+    r.style.display=forcesVisible?'':'none';
+  });
+  const active=[...group.querySelectorAll('.route[data-step="'+current+'"]')];
+  syncArrowOverlay(active);
+  requestAnimationFrame(()=>active.forEach(r=>{
+    const p=r.querySelector('.trace');
+    if(p){p.style.animation='none';void p.getBoundingClientRect();p.style.animation='';}
+  }));
+}
+function setView(next){view=next;const isWide=next==='wide';el.wide.style.display=isWide?'':'none';el.close.style.display=isWide?'none':'';el.wideBtn.classList.toggle('active',isWide);el.closeBtn.classList.toggle('active',!isWide);el.viewTitle.textContent=isWide?'Toàn cảnh liên vùng':'Cận cảnh cửa ngõ Thăng Long';el.viewSub.textContent=isWide?'Phú Xuân → Nghệ An → Biện Sơn → Tam Điệp → Thăng Long':'Sông Gián · Hà Hồi · Ngọc Hồi · Đầm Mực · Khương Thượng · Nhị Hà';updateRoutes();updateSpecials();}
+function updateSpecials(){
+  const close=view==='close';
+  const focusFalls={6:[6],7:[7],8:[10],9:[9],10:[10],11:[11]};
+  const focus=focusFalls[current]||[];
+  el.close.querySelectorAll('.fort').forEach(f=>{
+    const fall=Number(f.dataset.fall);
+    f.classList.toggle('burnt',close&&fall<=current);
+    f.classList.toggle('label-focus',close&&focus.includes(fall));
+  });
+  el.ambush.classList.toggle('show',close&&current>=8);
+  el.cut.classList.toggle('show',close&&current>=7);
+  el.bridgeWhole.style.opacity=close&&current>=11?'0':'1';
+  el.bridgeBroken.classList.toggle('show',close&&current>=11);
+  el.stamp.classList.toggle('show',close&&current===12);
+  document.querySelectorAll('.enemy-unit').forEach(x=>x.style.opacity=current>=12?'.25':'1');
+  document.querySelectorAll('.friendly-unit').forEach(x=>x.style.opacity=current>=8?'1':'.45');
+}
+function showToast(message){el.toast.textContent=message;el.toast.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.toast.classList.remove('show'),1900)}
+function updateQuestion(){const show=current===8;el.question.classList.toggle('show',show);if(!show){el.answer.classList.remove('show');el.answer.textContent='';el.question.querySelectorAll('.choice').forEach(b=>b.classList.remove('selected','correct','wrong'))}}
+function render(){const m=milestones[current-1];el.stage.textContent=m.stage;el.count.textContent=`MỐC ${String(m.id).padStart(2,'0')} / 12`;el.time.textContent=m.time;el.title.textContent=m.title;el.location.textContent=m.location;el.tactic.textContent=m.tactic;el.route.textContent=m.route;el.objective.textContent=m.objective;el.method.textContent=m.method;el.effect.textContent=m.effect;el.lesson.textContent=m.lesson;el.narration.textContent=conciseNarrations[m.id]||m.narration;el.opponentText.textContent=m.opponent;el.opponentCard.classList.toggle('show',opponentMode);el.forceCard.style.display=current===8?'block':'none';el.finalCard.classList.toggle('show',current===12);el.range.value=String(current);el.rangeValue.textContent=`${String(current).padStart(2,'0')} / 12`;el.progress.style.width=(current/12*100)+'%';el.caption.textContent=current===12?'Hoàn tất · Thăng Long được giải phóng':`Đang trình chiếu · ${m.location.split('→')[0].trim()}`;el.prev.disabled=current===1;el.next.disabled=current===12;[...el.timeline.children].forEach((b,i)=>{b.classList.toggle('active',i+1===current);b.classList.toggle('done',i+1<current);b.setAttribute('aria-current',i+1===current?'step':'false')});setView(m.view);updateQuestion();}
+function goTo(n){current=Math.max(1,Math.min(12,Number(n)||1));render();if(threeDState?.on)draw3D(performance.now())}
+function stop(){playing=false;if(timer)clearInterval(timer);timer=null;el.play.textContent='▶ TỰ ĐỘNG PHÁT';el.play.setAttribute('aria-label','Tự động phát')}
+function start(){if(current===12)goTo(1);playing=true;el.play.textContent='Ⅱ TẠM DỪNG';el.play.setAttribute('aria-label','Tạm dừng');timer=setInterval(()=>{if(current>=12){stop();return}goTo(current+1)},6500)}
+function togglePlay(){playing?stop():start()}
+function toggleEnemy(){enemyVisible=!enemyVisible;document.querySelectorAll('.enemy-layer').forEach(x=>x.classList.toggle('enemy-hidden',!enemyVisible));el.enemyToggle.classList.toggle('active',enemyVisible);el.enemyToggle.setAttribute('aria-pressed',String(enemyVisible));showToast(enemyVisible?'Đã hiện lớp bố trí quân Thanh':'Đã ẩn lớp bố trí quân Thanh')}
+function toggleForces(){forcesVisible=!forcesVisible;el.forcesToggle.classList.toggle('active',forcesVisible);el.forcesToggle.setAttribute('aria-pressed',String(forcesVisible));document.querySelectorAll('[data-force]').forEach(x=>x.style.display=forcesVisible?'':'none');refreshVisibleArrows();showToast(forcesVisible?'Đã hiện các cánh quân':'Đã ẩn các cánh quân')}
+function toggleOpponent(){opponentMode=!opponentMode;el.opponentCard.classList.toggle('show',opponentMode);el.perspectiveBtn.classList.toggle('active',opponentMode);el.perspectiveBtn.setAttribute('aria-pressed',String(opponentMode));el.app.classList.toggle('opponent-mode',opponentMode);if(opponentMode){enemyVisible=true;document.querySelectorAll('.enemy-layer').forEach(x=>x.classList.remove('enemy-hidden'));el.enemyToggle.classList.add('active');el.enemyToggle.setAttribute('aria-pressed','true');showToast('Góc nhìn mô phỏng từ bộ chỉ huy quân Thanh')}else showToast('Trở lại góc nhìn tổng hợp')}
+function toggleFocus(){el.app.classList.toggle('map-focus');const focused=el.app.classList.contains('map-focus');el.mapFocusBtn.classList.toggle('active',focused);el.mapFocusBtn.textContent=focused?'↙ THU BẢN ĐỒ':'⛶ PHÓNG LỚN';setTimeout(()=>{el.map.setAttribute('viewBox',`${viewBox.x} ${viewBox.y} ${viewBox.w} ${viewBox.h}`)},80)}
+function togglePresentation(){el.app.classList.toggle('presentation');const active=el.app.classList.contains('presentation');el.presentationBtn.classList.toggle('active',active);showToast(active?'Chế độ trình chiếu: chữ và nội dung được ưu tiên':'Đã tắt chế độ trình chiếu')}
+async function toggleFullscreen(){try{if(!document.fullscreenElement){await document.documentElement.requestFullscreen();el.fullscreenBtn.classList.add('active')}else{await document.exitFullscreen();el.fullscreenBtn.classList.remove('active')}}catch(e){showToast('Trình duyệt không cho phép bật toàn màn hình ở chế độ này')}}
+function applyViewBox(){el.map.setAttribute('viewBox',`${viewBox.x} ${viewBox.y} ${viewBox.w} ${viewBox.h}`)}
+function setZoom(factor,centerX=600,centerY=400){const oldW=viewBox.w,oldH=viewBox.h;const nextW=Math.max(420,Math.min(1200,oldW*factor));const nextH=nextW*2/3;const rx=(centerX-viewBox.x)/oldW,ry=(centerY-viewBox.y)/oldH;viewBox={x:centerX-rx*nextW,y:centerY-ry*nextH,w:nextW,h:nextH};viewBox.x=Math.max(0,Math.min(1200-viewBox.w,viewBox.x));viewBox.y=Math.max(0,Math.min(800-viewBox.h,viewBox.y));applyViewBox();}
+function resetZoom(){viewBox={...baseViewBox};applyViewBox();showToast('Đã đưa bản đồ về toàn cảnh')}
+el.prev.addEventListener('click',()=>{stop();goTo(current-1)});el.next.addEventListener('click',()=>{stop();goTo(current+1)});el.play.addEventListener('click',togglePlay);el.range.addEventListener('input',e=>{stop();goTo(e.target.value)});el.wideBtn.addEventListener('click',()=>setView('wide'));el.closeBtn.addEventListener('click',()=>setView('close'));el.enemyToggle.addEventListener('click',toggleEnemy);el.forcesToggle.addEventListener('click',toggleForces);el.perspectiveBtn.addEventListener('click',toggleOpponent);el.mapFocusBtn.addEventListener('click',toggleFocus);el.presentationBtn.addEventListener('click',togglePresentation);el.fullscreenBtn.addEventListener('click',toggleFullscreen);el.zoomInBtn.addEventListener('click',()=>setZoom(.82));el.zoomOutBtn.addEventListener('click',()=>setZoom(1.22));el.zoomResetBtn.addEventListener('click',resetZoom);$('showAllForces').addEventListener('click',()=>{forcesVisible=true;el.forcesToggle.classList.add('active');el.forcesToggle.setAttribute('aria-pressed','true');document.querySelectorAll('[data-force]').forEach(x=>x.style.display='');refreshVisibleArrows();showToast('Đã hiển thị đồng thời ba hướng phối hợp')});
+document.querySelectorAll('[data-force-pick]').forEach(b=>b.addEventListener('click',()=>{const force=b.dataset.forcePick;forcesVisible=true;el.forcesToggle.classList.add('active');el.forcesToggle.setAttribute('aria-pressed','true');document.querySelectorAll('[data-force]').forEach(x=>x.style.display=x.dataset.force===force?'':'none');refreshVisibleArrows();showToast('Đang nhấn mạnh cánh quân '+(force==='main'?'chủ lực Quang Trung':force==='bao'?'Đô đốc Bảo':'Đô đốc Long'))}));
+el.question.querySelectorAll('.choice').forEach(btn=>btn.addEventListener('click',()=>{const choice=btn.dataset.choice;el.question.querySelectorAll('.choice').forEach(b=>{b.classList.remove('selected','correct','wrong');if(b===btn)b.classList.add('selected')});btn.classList.add(choice==='B'?'correct':'wrong');el.answer.textContent=choice==='B'?'Gợi mở phân tích: phương án B giữ sự chú ý ở Ngọc Hồi nhưng không để nghi binh hút toàn bộ lực lượng. Người chỉ huy phải cân nhắc đồng thời hướng Tây Nam và tuyến cơ động phía sau. Đây là bài tập tư duy tình huống, không phải khẳng định về mệnh lệnh thực tế của Tôn Sĩ Nghị.':'Điểm rủi ro của phương án A là tập trung quá mức vào hướng bị khiêu khích, để lộ các hướng khác. Hãy cân nhắc phương án B và lý do phải bảo vệ hệ thống phòng thủ tổng thể.';el.answer.classList.add('show')}));
+function clientToSvg(clientX,clientY){const pt=el.map.createSVGPoint();pt.x=clientX;pt.y=clientY;const ctm=el.map.getScreenCTM();return ctm?pt.matrixTransform(ctm.inverse()):{x:600,y:400};}
+el.map.addEventListener('wheel',e=>{e.preventDefault();const p=clientToSvg(e.clientX,e.clientY);setZoom(e.deltaY<0?.88:1.14,p.x,p.y)},{passive:false});
+el.map.addEventListener('pointerdown',e=>{if(e.button!==0)return;e.preventDefault();const p=clientToSvg(e.clientX,e.clientY);const ctm=el.map.getScreenCTM();const inv=ctm?ctm.inverse():null;drag={x:e.clientX,y:e.clientY,viewX:viewBox.x,viewY:viewBox.y,a:inv?.a??viewBox.w/el.map.clientWidth,b:inv?.b??0,c:inv?.c??0,d:inv?.d??viewBox.h/el.map.clientHeight};el.map.classList.add('panning');el.map.setPointerCapture(e.pointerId)});
+el.map.addEventListener('pointermove',e=>{if(!drag)return;const sx=e.clientX-drag.x,sy=e.clientY-drag.y;const dx=sx*drag.a+sy*drag.c,dy=sx*drag.b+sy*drag.d;viewBox.x=Math.max(0,Math.min(1200-viewBox.w,drag.viewX-dx));viewBox.y=Math.max(0,Math.min(800-viewBox.h,drag.viewY-dy));applyViewBox()});
+function endPan(){drag=null;el.map.classList.remove('panning')}el.map.addEventListener('pointerup',endPan);el.map.addEventListener('pointercancel',endPan);el.map.addEventListener('lostpointercapture',endPan);
+document.addEventListener('keydown',e=>{if(e.altKey||e.ctrlKey||e.metaKey)return;const tag=(document.activeElement?.tagName||'').toLowerCase();if(['input','textarea','select'].includes(tag))return;if(e.code==='Space'&&['button','a'].includes(tag))return;if(e.key==='ArrowRight'){e.preventDefault();stop();goTo(current+1)}else if(e.key==='ArrowLeft'){e.preventDefault();stop();goTo(current-1)}else if(e.code==='Space'){e.preventDefault();togglePlay()}else if(e.key.toLowerCase()==='m'){e.preventDefault();toggleFocus()}else if(e.key.toLowerCase()==='p'){e.preventDefault();togglePresentation()}else if(e.key.toLowerCase()==='f'){e.preventDefault();toggleFullscreen()}});
+document.addEventListener('fullscreenchange',()=>el.fullscreenBtn.classList.toggle('active',!!document.fullscreenElement));
+buildTimeline();render();
+})();
+</script>
+</body>
+</html>

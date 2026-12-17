@@ -1,0 +1,8 @@
+{
+  "name": "Quang Trung Campaign Simulation, 1789",
+  "description": "Interactive historical battlefield simulation of Emperor Quang Trung's 1789 campaign with geographically consistent coordinates, deterministic unit state machines, and synchronized tactical controls.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

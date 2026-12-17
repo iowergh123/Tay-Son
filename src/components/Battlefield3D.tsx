@@ -20,7 +20,8 @@ import {
   drawFarmlandAndRoads,
   drawMountainTrees3D,
   drawSandTableBase,
-  drawScenarioObjectsAndLabels3D,
+  drawScenarioLabelsOverlay3D,
+  drawScenarioObjects3D,
   type LabelBox,
   type Project3DFn,
 } from './battlefield3d/drawDiorama';
@@ -193,6 +194,8 @@ export const Battlefield3D = forwardRef<Battlefield3DHandle, Battlefield3DProps>
       targetPanX: 0,
       targetPanY: 0,
       baseScale: 1,
+      panLimitW: 480,
+      panLimitH: 480,
       drag: null as null | {
         mode: DragMode;
         x: number;
@@ -212,7 +215,7 @@ export const Battlefield3D = forwardRef<Battlefield3DHandle, Battlefield3DProps>
 
     function zoomBy(factor: number) {
       const cam = cameraRef.current;
-      const next = clamp(cam.targetZoom * factor, 0.6, 12.0);
+      const next = clamp(cam.targetZoom * factor, 0.6, 36.0);
       cam.targetZoom = next;
       syncZoomReadout(next);
       redrawRef.current();
@@ -412,6 +415,8 @@ export const Battlefield3D = forwardRef<Battlefield3DHandle, Battlefield3DProps>
         }
 
         const vb = smoothVb;
+        cam.panLimitW = vb.w * 0.55;
+        cam.panLimitH = vb.h * 0.55;
         const centerX = vb.x + vb.w / 2 + cam.panX;
         const centerY = vb.y + vb.h / 2 + cam.panY;
         const baseFitScale = (Math.min(width, height * 1.15) / vb.w) * 0.92;
@@ -516,6 +521,13 @@ export const Battlefield3D = forwardRef<Battlefield3DHandle, Battlefield3DProps>
 
         tris.sort((a, b) => a.depth - b.depth);
         for (const tri of tris) {
+          const minTriX = Math.min(tri.pts[0].x, tri.pts[1].x, tri.pts[2].x);
+          const maxTriX = Math.max(tri.pts[0].x, tri.pts[1].x, tri.pts[2].x);
+          const minTriY = Math.min(tri.pts[0].y, tri.pts[1].y, tri.pts[2].y);
+          const maxTriY = Math.max(tri.pts[0].y, tri.pts[1].y, tri.pts[2].y);
+          if (maxTriX < -20 || minTriX > width + 20 || maxTriY < -20 || minTriY > height + 20) {
+            continue;
+          }
           ctx.beginPath();
           ctx.moveTo(tri.pts[0].x, tri.pts[0].y);
           ctx.lineTo(tri.pts[1].x, tri.pts[1].y);
@@ -612,7 +624,7 @@ export const Battlefield3D = forwardRef<Battlefield3DHandle, Battlefield3DProps>
         if (vis.rivers) {
           for (const river of scenario.terrain.filter((f) => f.category === 'river')) {
             const runs = clipPolylineToRect(river.coords.map(projectCoord), cMinX, cMinY, cMaxX, cMaxY);
-            const rw = Math.max(4, Math.min(28, (river.width_km ?? 0.9) * WORLD_UNITS_PER_KM * baseScale * 0.95));
+            const rw = Math.max(4, Math.min(56, (river.width_km ?? 0.9) * WORLD_UNITS_PER_KM * baseScale * 0.95));
             for (const run of runs) {
               const pts = run.map((w) => proj(w.x, w.y, terrainZ(w.x, w.y) + reliefHeightScale * 0.03));
               if (pts.length < 2) continue;
@@ -745,14 +757,9 @@ export const Battlefield3D = forwardRef<Battlefield3DHandle, Battlefield3DProps>
             return OVERVIEW_STRATEGIC_UNITS.has(unit.unit_id) || unit.unit_id === selId;
           });
 
-          const sortedUnits = [...visibleUnits].sort((a, b) => {
-            const pa = projectCoord(a.current_position);
-            const pb = projectCoord(b.current_position);
-            return proj(pa.x, pa.y, 0).depth - proj(pb.x, pb.y, 0).depth;
-          });
-
-          const worldSep = mode === 'overview' ? vb.w * 0.032 : vb.w * 0.025;
-          for (const unit of sortedUnits) {
+          const effectiveSpan = vb.w / Math.max(1, cam.zoom);
+          const worldSep = clamp(effectiveSpan * 0.025, 2.2, 22);
+          for (const unit of visibleUnits) {
             const w = projectCoord(unit.current_position);
             if (w.x < vb.x || w.x > vb.x + vb.w || w.y < vb.y || w.y > vb.y + vb.h) continue;
             const wz = terrainZ(w.x, w.y);
@@ -772,12 +779,16 @@ export const Battlefield3D = forwardRef<Battlefield3DHandle, Battlefield3DProps>
             } else if (unit.unit_id === 'tay_son_navy' && atPhuXuan) {
               wx += worldSep * 0.75;
               wy += worldSep * 0.35;
-            } else if (unit.state === 'HOLD' && mode === 'tactical') {
+            } else if (unit.state === 'HOLD' && (mode === 'tactical' || cam.zoom >= 2.6)) {
               wy += worldSep * 0.85;
             }
 
             squadRenderList.push({ unit, wx, wy, wz });
-            const p = proj(wx, wy, wz);
+          }
+
+          squadRenderList.sort((a, b) => proj(a.wx, a.wy, a.wz).depth - proj(b.wx, b.wy, b.wz).depth);
+          for (const item of squadRenderList) {
+            const p = proj(item.wx, item.wy, item.wz);
             const usc = p.s * 0.88;
             unitLabelReservations.push({
               x1: p.x - 16 * usc,
@@ -788,8 +799,8 @@ export const Battlefield3D = forwardRef<Battlefield3DHandle, Battlefield3DProps>
           }
         }
 
-        // 9. Extruded 3D Citadels, Forts, Bridges & Geographic Location Labels
-        drawScenarioObjectsAndLabels3D(
+        // 9. Extruded 3D Citadels, Forts, Bridges & Pins
+        const labelLayerData = drawScenarioObjects3D(
           ctx,
           scenario,
           snap,
@@ -800,11 +811,11 @@ export const Battlefield3D = forwardRef<Battlefield3DHandle, Battlefield3DProps>
           loc,
           terrainZ,
           proj,
-          animPhase,
-          unitLabelReservations
+          animPhase
         );
 
         // 10. Articulated 3D Soldier Squads driven strictly by SimulationSnapshot
+        const squadAndLabelBoxes: LabelBox[] = [...unitLabelReservations];
         const nextHits: Array<{ unitId: string; x: number; y: number; r: number }> = [];
         for (const item of squadRenderList) {
           nextHits.push(
@@ -818,11 +829,22 @@ export const Battlefield3D = forwardRef<Battlefield3DHandle, Battlefield3DProps>
               item.unit.unit_id === selId,
               mode,
               cam.zoom,
-              animPhase
+              animPhase,
+              squadAndLabelBoxes
             )
           );
         }
         unitHitsRef.current = nextHits;
+
+        // 11. Top-layer Landmark & Fort Labels (always crisp above buildings & squad bodies, avoiding unit badges)
+        drawScenarioLabelsOverlay3D(
+          ctx,
+          labelLayerData,
+          snap,
+          vis,
+          squadAndLabelBoxes,
+          width
+        );
 
         if (playing || cam.drag !== null || isAnimatingCam) {
           rafId = requestAnimationFrame(draw);
@@ -907,8 +929,8 @@ export const Battlefield3D = forwardRef<Battlefield3DHandle, Battlefield3DProps>
         const si = Math.sin(cam.yaw);
         const worldDx = sx * co + sy * si;
         const worldDy = -sx * si + sy * co;
-        cam.panX = d.panX + worldDx;
-        cam.panY = d.panY + worldDy;
+        cam.panX = clamp(d.panX + worldDx, -cam.panLimitW, cam.panLimitW);
+        cam.panY = clamp(d.panY + worldDy, -cam.panLimitH, cam.panLimitH);
         cam.targetPanX = cam.panX;
         cam.targetPanY = cam.panY;
         setActiveFocusId('custom');

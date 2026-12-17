@@ -78,6 +78,135 @@ function strokePolyline3D(
   ctx.restore();
 }
 
+interface PrismFaceColors {
+  north: string;
+  east: string;
+  south: string;
+  west: string;
+  top: string;
+  stroke: string;
+  topStroke?: string;
+}
+
+/**
+ * Orbit-safe 3D rectangular prism: projects all 8 corners, renders ONLY front-facing
+ * vertical walls (determined directly from projection depth gradients), then draws the
+ * top face. Guarantees solid 3D geometry from any 360° camera yaw/pitch.
+ */
+function drawPrism3D(
+  ctx: CanvasRenderingContext2D,
+  proj: Project3DFn,
+  wx: number,
+  wy: number,
+  zBottom: number,
+  zTop: number,
+  hw: number,
+  hd: number,
+  colors: PrismFaceColors,
+  lineWidth = 1.1
+): { isFront: [boolean, boolean, boolean, boolean] } {
+  const b: Array<[number, number, number]> = [
+    [wx - hw, wy - hd, zBottom],
+    [wx + hw, wy - hd, zBottom],
+    [wx + hw, wy + hd, zBottom],
+    [wx - hw, wy + hd, zBottom],
+  ];
+  const t: Array<[number, number, number]> = [
+    [wx - hw, wy - hd, zTop],
+    [wx + hw, wy - hd, zTop],
+    [wx + hw, wy + hd, zTop],
+    [wx - hw, wy + hd, zTop],
+  ];
+
+  const dCenter = proj(wx, wy, zBottom).depth;
+  const dEast = proj(wx + 1, wy, zBottom).depth - dCenter;
+  const dSouth = proj(wx, wy + 1, zBottom).depth - dCenter;
+
+  // 0: North (-Y), 1: East (+X), 2: South (+Y), 3: West (-X)
+  const isFront: [boolean, boolean, boolean, boolean] = [
+    -dSouth > 1e-5,
+    dEast > 1e-5,
+    dSouth > 1e-5,
+    -dEast > 1e-5,
+  ];
+
+  const wallDefs: Array<{
+    idx: number;
+    verts: Array<[number, number, number]>;
+    fill: string;
+    depth: number;
+  }> = [
+    {
+      idx: 0,
+      verts: [b[0], b[1], t[1], t[0]],
+      fill: colors.north,
+      depth: proj(wx, wy - hd, (zBottom + zTop) * 0.5).depth,
+    },
+    {
+      idx: 1,
+      verts: [b[1], b[2], t[2], t[1]],
+      fill: colors.east,
+      depth: proj(wx + hw, wy, (zBottom + zTop) * 0.5).depth,
+    },
+    {
+      idx: 2,
+      verts: [b[2], b[3], t[3], t[2]],
+      fill: colors.south,
+      depth: proj(wx, wy + hd, (zBottom + zTop) * 0.5).depth,
+    },
+    {
+      idx: 3,
+      verts: [b[3], b[0], t[0], t[3]],
+      fill: colors.west,
+      depth: proj(wx - hw, wy, (zBottom + zTop) * 0.5).depth,
+    },
+  ];
+
+  wallDefs
+    .filter((w) => isFront[w.idx])
+    .sort((a, bFace) => a.depth - bFace.depth)
+    .forEach((w) => {
+      fillPoly3D(ctx, proj, w.verts, w.fill, colors.stroke, lineWidth);
+    });
+
+  fillPoly3D(ctx, proj, t, colors.top, colors.topStroke ?? colors.stroke, lineWidth);
+  return { isFront };
+}
+
+/**
+ * Draw an orbit-safe 3D arched gate embedded flush onto a wall face in world space.
+ */
+function drawWallArchGate3D(
+  ctx: CanvasRenderingContext2D,
+  proj: Project3DFn,
+  wx: number,
+  wy: number,
+  wz: number,
+  gateHalfW: number,
+  gateH: number
+) {
+  const archPts = [
+    proj(wx - gateHalfW, wy, wz),
+    proj(wx - gateHalfW, wy, wz + gateH * 0.58),
+    proj(wx - gateHalfW * 0.62, wy, wz + gateH * 0.9),
+    proj(wx, wy, wz + gateH),
+    proj(wx + gateHalfW * 0.62, wy, wz + gateH * 0.9),
+    proj(wx + gateHalfW, wy, wz + gateH * 0.58),
+    proj(wx + gateHalfW, wy, wz),
+  ];
+  ctx.fillStyle = '#29201a';
+  ctx.strokeStyle = '#5c4938';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(archPts[0].x, archPts[0].y);
+  for (let i = 1; i < archPts.length; i++) {
+    ctx.lineTo(archPts[i].x, archPts[i].y);
+  }
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+}
+
 /**
  * Draw sculpted 3D sand-table side skirts (wooden frame + earthen cutaway slab edges)
  * so the terrain reads unambiguously as a physical 3D military diorama.
@@ -239,8 +368,10 @@ export function drawFarmlandAndRoads(
   strokePolyline3D(ctx, clampedRoad, 'rgba(118, 92, 54, 0.45)', roadW + 2.5);
   strokePolyline3D(ctx, clampedRoad, 'rgba(235, 212, 159, 0.85)', roadW, [8, 5]);
 
-  // Village roofs when zoomed in or in Tactical View
+  // Village roofs when zoomed in or in Tactical View (scaled with effective zoomed span)
   if (mode === 'tactical' || zoom >= 1.65) {
+    const effectiveSpan = vb.w / Math.max(1, zoom);
+    const villageHalf = clamp(effectiveSpan * 0.0085, 0.78, 1.45);
     const hamlets: GeoCoord[] = [
       { lat: 20.87, lng: 105.78 },
       { lat: 20.885, lng: 105.875 },
@@ -251,7 +382,7 @@ export function drawFarmlandAndRoads(
     for (let i = 0; i < hamlets.length; i++) {
       const hw = projectCoord(hamlets[i]);
       if (hw.x < vb.x || hw.x > vb.x + vb.w || hw.y < vb.y || hw.y > vb.y + vb.h) continue;
-      drawVillageHouse3D(ctx, proj, hw.x, hw.y, terrainZ(hw.x, hw.y), vb.w * 0.0085);
+      drawVillageHouse3D(ctx, proj, hw.x, hw.y, terrainZ(hw.x, hw.y), villageHalf);
     }
   }
   void scenario;
@@ -267,46 +398,49 @@ function drawVillageHouse3D(
 ) {
   const hw = halfSpan;
   const hd = halfSpan * 0.72;
-  const hWall = halfSpan * 0.9;
+  const hWall = halfSpan * 0.85;
   const hRoof = halfSpan * 1.45;
-  const a = proj(wx - hw, wy - hd, wz);
-  const b = proj(wx + hw, wy - hd, wz);
-  const c = proj(wx + hw, wy + hd, wz);
-  const d = proj(wx - hw, wy + hd, wz);
-  const cTop = proj(wx + hw, wy + hd, wz + hWall);
-  const dTop = proj(wx - hw, wy + hd, wz + hWall);
-  const ridge = proj(wx, wy, wz + hRoof);
 
   ctx.save();
-  ctx.beginPath();
-  ctx.moveTo(d.x, d.y);
-  ctx.lineTo(c.x, c.y);
-  ctx.lineTo(cTop.x, cTop.y);
-  ctx.lineTo(dTop.x, dTop.y);
-  ctx.closePath();
-  ctx.fillStyle = '#d9c396';
-  ctx.fill();
+  drawPrism3D(
+    ctx,
+    proj,
+    wx,
+    wy,
+    wz,
+    wz + hWall,
+    hw * 0.92,
+    hd * 0.92,
+    {
+      north: '#bfa87e',
+      east: '#cfb98d',
+      south: '#dfcb9f',
+      west: '#c9b285',
+      top: '#b39a6f',
+      stroke: '#684632',
+    },
+    0.9
+  );
 
-  ctx.beginPath();
-  ctx.moveTo(a.x, a.y);
-  ctx.lineTo(ridge.x, ridge.y);
-  ctx.lineTo(b.x, b.y);
-  ctx.lineTo(c.x, c.y);
-  ctx.lineTo(d.x, d.y);
-  ctx.closePath();
-  ctx.fillStyle = '#996446';
-  ctx.fill();
-  ctx.strokeStyle = '#684632';
-  ctx.lineWidth = 1;
-  ctx.stroke();
+  // Depth-sorted 4-slope pitched roof
+  const r0: [number, number, number] = [wx - hw * 1.06, wy - hd * 1.06, wz + hWall];
+  const r1: [number, number, number] = [wx + hw * 1.06, wy - hd * 1.06, wz + hWall];
+  const r2: [number, number, number] = [wx + hw * 1.06, wy + hd * 1.06, wz + hWall];
+  const r3: [number, number, number] = [wx - hw * 1.06, wy + hd * 1.06, wz + hWall];
+  const aL: [number, number, number] = [wx - hw * 0.45, wy, wz + hRoof];
+  const aR: [number, number, number] = [wx + hw * 0.45, wy, wz + hRoof];
 
-  ctx.beginPath();
-  ctx.moveTo(dTop.x, dTop.y);
-  ctx.lineTo(ridge.x, ridge.y);
-  ctx.lineTo(cTop.x, cTop.y);
-  ctx.strokeStyle = '#ead09e';
-  ctx.lineWidth = 1.4;
-  ctx.stroke();
+  const slopes: Array<{ verts: Array<[number, number, number]>; fill: string; depth: number }> = [
+    { verts: [r0, r1, aR, aL], fill: '#7f5137', depth: proj(wx, wy - hd * 0.5, wz + (hWall + hRoof) * 0.5).depth },
+    { verts: [r1, r2, aR], fill: '#8e5c3f', depth: proj(wx + hw * 0.7, wy, wz + (hWall + hRoof) * 0.5).depth },
+    { verts: [r3, r2, aR, aL], fill: '#a16b4b', depth: proj(wx, wy + hd * 0.5, wz + (hWall + hRoof) * 0.5).depth },
+    { verts: [r0, r3, aL], fill: '#946142', depth: proj(wx - hw * 0.7, wy, wz + (hWall + hRoof) * 0.5).depth },
+  ];
+  slopes.sort((a, b) => a.depth - b.depth);
+  for (const s of slopes) {
+    fillPoly3D(ctx, proj, s.verts, s.fill, '#684632', 0.9);
+  }
+  strokePolyline3D(ctx, [proj(...aL), proj(...aR)], '#ead09e', 1.3);
   ctx.restore();
 }
 
@@ -399,9 +533,41 @@ function tryReserveLabel(
   return true;
 }
 
+function clampLabelAnchorX(
+  cx: number,
+  width: number,
+  align: CanvasTextAlign,
+  viewportWidth: number
+): number {
+  const margin = 8;
+  if (viewportWidth <= margin * 2) return cx;
+  if (align === 'left') {
+    return clamp(cx, margin, Math.max(margin, viewportWidth - margin - width));
+  }
+  if (align === 'right') {
+    return clamp(cx, margin + width, viewportWidth - margin);
+  }
+  const half = width / 2;
+  return clamp(cx, margin + half, Math.max(margin + half, viewportWidth - margin - half));
+}
+
+export interface PendingObjectLabel {
+  priority: number;
+  kind: 'citadel' | 'fort' | 'bridge' | 'camp';
+  x: number;
+  y: number;
+  text: string;
+  subText?: string;
+  color: string;
+  sc: number;
+  align: CanvasTextAlign;
+  force?: boolean;
+  fallbacks?: Array<{ x: number; y: number; align: CanvasTextAlign }>;
+}
+
 /**
- * True 3D extruded fort diorama with stone walls, crenellations, arched gate,
- * corner bastions, pennant flagpole, burnt capture state & smoke puffs.
+ * True 3D extruded fort diorama with orbit-safe stone walls, 3D crenellation cubes,
+ * perspective arched gate, pennant flagpole, burnt capture state & smoke puffs.
  */
 export function drawExtrudedFort3D(
   ctx: CanvasRenderingContext2D,
@@ -414,7 +580,7 @@ export function drawExtrudedFort3D(
   status: 'intact' | 'captured' | 'severed' | 'secured',
   animPhase: number,
   showLabel: boolean,
-  labelBoxes: LabelBox[]
+  pendingLabels?: PendingObjectLabel[]
 ) {
   const captured = status === 'captured';
   const hw = halfSpanWorld;
@@ -424,51 +590,53 @@ export function drawExtrudedFort3D(
   const ground = proj(wx, wy, wz);
   const sc = ground.s;
 
-  const baseVerts: Array<[number, number, number]> = [
-    [wx - hw, wy - hd, wz],
-    [wx + hw, wy - hd, wz],
-    [wx + hw, wy + hd, wz],
-    [wx - hw, wy + hd, wz],
-  ];
-  const topVerts: Array<[number, number, number]> = [
-    [wx - hw, wy - hd, wz + hWall],
-    [wx + hw, wy - hd, wz + hWall],
-    [wx + hw, wy + hd, wz + hWall],
-    [wx - hw, wy + hd, wz + hWall],
-  ];
-
-  const bPts = baseVerts.map(([x, y, z]) => proj(x, y, z));
-  const tPts = topVerts.map(([x, y, z]) => proj(x, y, z));
-  const spanPx = Math.max(12, Math.hypot(bPts[1].x - bPts[0].x, bPts[1].y - bPts[0].y));
-  const wallPx = Math.max(6, Math.hypot(tPts[2].x - bPts[2].x, tPts[2].y - bPts[2].y));
+  const b0 = proj(wx - hw, wy - hd, wz);
+  const b1 = proj(wx + hw, wy - hd, wz);
+  const spanPx = Math.max(12, Math.hypot(b1.x - b0.x, b1.y - b0.y));
 
   ctx.save();
   // Ground shadow
-  ctx.fillStyle = 'rgba(28, 36, 26, 0.28)';
+  ctx.fillStyle = 'rgba(28, 36, 26, 0.26)';
   ctx.beginPath();
-  ctx.ellipse(ground.x + 3, ground.y + 4, spanPx * 0.68, spanPx * 0.26, 0, 0, Math.PI * 2);
+  ctx.ellipse(ground.x + 2, ground.y + 3, spanPx * 0.66, spanPx * 0.28, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  // Earthen moat / outer berm apron so forts stand cleanly out from grass
+  // Earthen moat / outer berm apron
   fillPoly3D(
     ctx,
     proj,
     [
-      [wx - hw * 1.24, wy - hd * 1.24, wz + 0.08],
-      [wx + hw * 1.24, wy - hd * 1.24, wz + 0.08],
-      [wx + hw * 1.24, wy + hd * 1.24, wz + 0.08],
-      [wx - hw * 1.24, wy + hd * 1.24, wz + 0.08],
+      [wx - hw * 1.24, wy - hd * 1.24, wz + 0.06],
+      [wx + hw * 1.24, wy - hd * 1.24, wz + 0.06],
+      [wx + hw * 1.24, wy + hd * 1.24, wz + 0.06],
+      [wx - hw * 1.24, wy + hd * 1.24, wz + 0.06],
     ],
-    captured ? 'rgba(110, 96, 88, 0.35)' : 'rgba(166, 134, 86, 0.38)',
+    captured ? 'rgba(110, 96, 88, 0.32)' : 'rgba(166, 134, 86, 0.36)',
     captured ? '#57534e' : '#926c3b',
     1.1
   );
 
-  // Side walls & front sunlit rampart wall + top parapet deck
-  fillPoly3D(ctx, proj, [baseVerts[1], baseVerts[2], topVerts[2], topVerts[1]], captured ? '#5b534f' : '#8d7552', '#4a3f30', 1);
-  fillPoly3D(ctx, proj, [baseVerts[3], baseVerts[0], topVerts[0], topVerts[3]], captured ? '#69605b' : '#9c835e', '#4a3f30', 1);
-  fillPoly3D(ctx, proj, [baseVerts[2], baseVerts[3], topVerts[3], topVerts[2]], captured ? '#87766e' : '#c6a470', '#4a3f30', 1.3);
-  fillPoly3D(ctx, proj, topVerts, captured ? '#a08c81' : '#e4d0a1', '#5b4d3a', 1.4);
+  // Orbit-safe 3D outer rampart prism
+  const { isFront } = drawPrism3D(
+    ctx,
+    proj,
+    wx,
+    wy,
+    wz,
+    wz + hWall,
+    hw,
+    hd,
+    {
+      north: captured ? '#5b534f' : '#856e4d',
+      east: captured ? '#635954' : '#967c57',
+      south: captured ? '#87766e' : '#c6a470',
+      west: captured ? '#6f6560' : '#a88c63',
+      top: captured ? '#a08c81' : '#e4d0a1',
+      stroke: '#4a3f30',
+      topStroke: '#5b4d3a',
+    },
+    1.2
+  );
 
   // Inner courtyard sunken pit
   const iw = hw * 0.62;
@@ -477,55 +645,71 @@ export function drawExtrudedFort3D(
     ctx,
     proj,
     [
-      [wx - iw, wy - id, wz + hWall + 0.12],
-      [wx + iw, wy - id, wz + hWall + 0.12],
-      [wx + iw, wy + id, wz + hWall + 0.12],
-      [wx - iw, wy + id, wz + hWall + 0.12],
+      [wx - iw, wy - id, wz + hWall + 0.06],
+      [wx + iw, wy - id, wz + hWall + 0.06],
+      [wx + iw, wy + id, wz + hWall + 0.06],
+      [wx - iw, wy + id, wz + hWall + 0.06],
     ],
-    captured ? '#6e5e56' : '#9e8457'
+    captured ? '#6e5e56' : '#9e8457',
+    '#5b4d3a',
+    0.8
   );
 
-  // Crenellations (merlons) along front & back parapet walls
-  const merlonW = clamp(spanPx * 0.11, 2.5, 8);
-  const merlonH = clamp(wallPx * 0.34, 2.8, 8);
-  for (let i = 0; i < 5; i++) {
-    const u = (i + 0.5) / 5;
-    const mx = tPts[3].x + (tPts[2].x - tPts[3].x) * u;
-    const my = tPts[3].y + (tPts[2].y - tPts[3].y) * u;
-    ctx.fillStyle = captured ? '#6b5e57' : '#ab8d5b';
-    ctx.strokeStyle = '#4a3f30';
-    ctx.lineWidth = 0.9;
-    ctx.fillRect(mx - merlonW * 0.5, my - merlonH, merlonW, merlonH);
-    ctx.strokeRect(mx - merlonW * 0.5, my - merlonH, merlonW, merlonH);
+  // Perspective South Gatehouse arch on South wall ONLY when South wall faces the camera
+  if (isFront[2]) {
+    drawWallArchGate3D(ctx, proj, wx, wy + hd, wz, hw * 0.22, hWall * 0.7);
   }
 
-  // Arched South Gatehouse on front wall
-  const gateB = proj(wx, wy + hd, wz);
-  const gateT = proj(wx, wy + hd, wz + hWall * 0.68);
-  const gateH = Math.max(4, gateB.y - gateT.y);
-  const gateW = clamp(spanPx * 0.14, 3, 9);
-  ctx.fillStyle = '#362a20';
-  ctx.beginPath();
-  ctx.moveTo(gateB.x - gateW, gateB.y);
-  ctx.lineTo(gateB.x - gateW, gateB.y - gateH * 0.65);
-  ctx.quadraticCurveTo(gateB.x, gateB.y - gateH * 1.15, gateB.x + gateW, gateB.y - gateH * 0.65);
-  ctx.lineTo(gateB.x + gateW, gateB.y);
-  ctx.closePath();
-  ctx.fill();
+  // True 3D merlon cubes along parapet perimeter sorted back-to-front by 3D depth
+  const mZ0 = wz + hWall;
+  const mZ1 = wz + hWall + hWall * 0.24;
+  const mSize = hw * 0.09;
+  const merlons: Array<{ mx: number; my: number; depth: number }> = [];
+  for (let i = 0; i < 4; i++) {
+    const u = -0.78 + (i / 3) * 1.56;
+    merlons.push({ mx: wx + u * hw, my: wy - hd * 0.91, depth: proj(wx + u * hw, wy - hd * 0.91, mZ0).depth });
+    merlons.push({ mx: wx + u * hw, my: wy + hd * 0.91, depth: proj(wx + u * hw, wy + hd * 0.91, mZ0).depth });
+  }
+  for (const v of [-0.42, 0.42]) {
+    merlons.push({ mx: wx - hw * 0.91, my: wy + v * hd, depth: proj(wx - hw * 0.91, wy + v * hd, mZ0).depth });
+    merlons.push({ mx: wx + hw * 0.91, my: wy + v * hd, depth: proj(wx + hw * 0.91, wy + v * hd, mZ0).depth });
+  }
+  merlons.sort((a, b) => a.depth - b.depth);
+  for (const m of merlons) {
+    drawPrism3D(
+      ctx,
+      proj,
+      m.mx,
+      m.my,
+      mZ0,
+      mZ1,
+      mSize,
+      mSize,
+      {
+        north: captured ? '#5b534f' : '#8d7552',
+        east: captured ? '#69605b' : '#9c835e',
+        south: captured ? '#7d7068' : '#b89866',
+        west: captured ? '#69605b' : '#9c835e',
+        top: captured ? '#a8968b' : '#ebd9ad',
+        stroke: '#4a3f30',
+      },
+      0.75
+    );
+  }
 
   // Pennant flagpole on bastion rampart
-  const poleBase = proj(wx + hw * 0.42, wy - hd * 0.25, wz + hWall);
-  const poleTop = proj(wx + hw * 0.42, wy - hd * 0.25, wz + hWall * 2.55);
+  const poleBase = proj(wx + hw * 0.35, wy - hd * 0.15, wz + hWall);
+  const poleTop = proj(wx + hw * 0.35, wy - hd * 0.15, wz + hWall * 2.5);
   ctx.strokeStyle = '#4a3826';
-  ctx.lineWidth = Math.max(1.5, 2 * sc);
+  ctx.lineWidth = Math.max(1.4, 1.9 * sc);
   ctx.beginPath();
   ctx.moveTo(poleBase.x, poleBase.y);
   ctx.lineTo(poleTop.x, poleTop.y);
   ctx.stroke();
 
-  const wave = Math.sin(animPhase * 3.5) * 2 * sc;
-  const flagLen = clamp(spanPx * 0.34, 11, 22);
-  const flagHt = clamp(spanPx * 0.2, 6, 11);
+  const wave = Math.sin(animPhase * 3.5) * 1.8 * sc;
+  const flagLen = clamp(spanPx * 0.34, 10, 20);
+  const flagHt = clamp(spanPx * 0.2, 6, 10);
   ctx.fillStyle = captured ? '#b91c1c' : '#1e4b7a';
   ctx.strokeStyle = '#ffffff';
   ctx.lineWidth = 1.1;
@@ -537,38 +721,50 @@ export function drawExtrudedFort3D(
   ctx.fill();
   ctx.stroke();
 
-  // Subtle rising smoke wisps when fort has fallen
   if (captured) {
     for (let i = 0; i < 4; i++) {
-      const smoke = proj(wx - hw * 0.3 + i * hw * 0.22, wy, wz + hWall * (1.25 + i * 0.4));
+      const smoke = proj(wx - hw * 0.25 + i * hw * 0.18, wy, wz + hWall * (1.25 + i * 0.38));
       ctx.fillStyle = `rgba(72, 66, 60, ${0.24 - i * 0.04})`;
       ctx.beginPath();
-      ctx.arc(smoke.x + Math.sin(animPhase * 2 + i) * 3, smoke.y, (3 + i * 1.2) * sc, 0, Math.PI * 2);
+      ctx.arc(smoke.x + Math.sin(animPhase * 2 + i) * 2.5, smoke.y, (2.8 + i * 1.1) * sc, 0, Math.PI * 2);
       ctx.fill();
     }
   }
 
-  if (showLabel) {
-    const lab = proj(wx, wy - hd, wz + hWall * 2.75);
-    const fontPx = Math.round(11 * sc);
-    ctx.font = `800 ${fontPx}px "Plus Jakarta Sans", sans-serif`;
-    const tw = ctx.measureText(label).width;
-    const baseY = lab.y - 4;
-    if (tryReserveLabel(labelBoxes, lab.x, baseY, tw + 8, fontPx + 4, 'center')) {
-      ctx.textAlign = 'center';
-      ctx.lineWidth = 3.8;
-      ctx.strokeStyle = '#fffdf7';
-      ctx.strokeText(label, lab.x, baseY);
-      ctx.fillStyle = captured ? '#44403c' : '#7c2d12';
-      ctx.fillText(label, lab.x, baseY);
-    }
+  if (showLabel && pendingLabels) {
+    const topPts = [
+      proj(wx - hw, wy - hd, wz + hWall * 1.25),
+      proj(wx + hw, wy - hd, wz + hWall * 1.25),
+      proj(wx + hw, wy + hd, wz + hWall * 1.25),
+      proj(wx - hw, wy + hd, wz + hWall * 1.25),
+      poleTop,
+    ];
+    const minScreenY = Math.min(...topPts.map((pt) => pt.y));
+    const maxScreenY = Math.max(...topPts.map((pt) => pt.y));
+    const anchor = proj(wx, wy, wz + hWall * 2.4);
+    const sideOffset = Math.max(18, spanPx * 0.65) + 8 * sc;
+    pendingLabels.push({
+      priority: 2,
+      kind: 'fort',
+      x: anchor.x,
+      y: Math.min(anchor.y, minScreenY - 5 * sc),
+      text: label,
+      color: captured ? '#44403c' : '#7c2d12',
+      sc,
+      align: 'center',
+      fallbacks: [
+        { x: ground.x + sideOffset, y: ground.y + 4 * sc, align: 'left' },
+        { x: ground.x - sideOffset, y: ground.y + 4 * sc, align: 'right' },
+        { x: ground.x, y: maxScreenY + 26 * sc, align: 'center' },
+      ],
+    });
   }
   ctx.restore();
 }
 
 /**
  * Primary Landmark: Multi-tier 3D Imperial Citadel of Thang Long (Hoàng Thành Thăng Long).
- * Distinct architecture and highest visual priority across all zoom levels.
+ * Distinct architecture, 360° orbit-safe walls/bastions/keep/hip-roof, and highest visual priority.
  */
 export function drawImperialCitadel3D(
   ctx: CanvasRenderingContext2D,
@@ -581,155 +777,234 @@ export function drawImperialCitadel3D(
   locale: Locale,
   animPhase: number,
   showLabel: boolean,
-  labelBoxes: LabelBox[]
+  pendingLabels?: PendingObjectLabel[]
 ) {
-  const hw = halfSpanWorld * 1.55;
-  const hd = halfSpanWorld * 1.18;
-  const hOuter = halfSpanWorld * 0.92;
-  const hInner = halfSpanWorld * 1.75;
-  const hRoof = halfSpanWorld * 2.75;
+  const hw = halfSpanWorld * 1.5;
+  const hd = halfSpanWorld * 1.16;
+  const hOuter = halfSpanWorld * 0.88;
+  const hInner = halfSpanWorld * 1.68;
+  const hRoof = halfSpanWorld * 2.65;
 
   const ground = proj(wx, wy, wz);
   const sc = ground.s;
 
   ctx.save();
   // Restrained highlight halo on ground (Design Spec Section 3)
-  const haloPts = [
-    proj(wx - hw * 1.38, wy - hd * 1.38, wz + 0.12),
-    proj(wx + hw * 1.38, wy - hd * 1.38, wz + 0.12),
-    proj(wx + hw * 1.38, wy + hd * 1.38, wz + 0.12),
-    proj(wx - hw * 1.38, wy + hd * 1.38, wz + 0.12),
-  ];
-  ctx.beginPath();
-  ctx.moveTo(haloPts[0].x, haloPts[0].y);
-  for (let i = 1; i < 4; i++) ctx.lineTo(haloPts[i].x, haloPts[i].y);
-  ctx.closePath();
-  ctx.fillStyle = isLiberated ? 'rgba(254, 226, 226, 0.58)' : 'rgba(254, 243, 199, 0.58)';
-  ctx.fill();
-  ctx.strokeStyle = isLiberated ? '#b91c1c' : '#92400e';
-  ctx.lineWidth = 2;
-  ctx.stroke();
+  fillPoly3D(
+    ctx,
+    proj,
+    [
+      [wx - hw * 1.36, wy - hd * 1.36, wz + 0.1],
+      [wx + hw * 1.36, wy - hd * 1.36, wz + 0.1],
+      [wx + hw * 1.36, wy + hd * 1.36, wz + 0.1],
+      [wx - hw * 1.36, wy + hd * 1.36, wz + 0.1],
+    ],
+    isLiberated ? 'rgba(254, 226, 226, 0.58)' : 'rgba(254, 243, 199, 0.58)',
+    isLiberated ? '#b91c1c' : '#92400e',
+    1.9
+  );
 
-  // Outer square stone rampart walls
-  const oB: Array<[number, number, number]> = [
-    [wx - hw, wy - hd, wz],
-    [wx + hw, wy - hd, wz],
-    [wx + hw, wy + hd, wz],
-    [wx - hw, wy + hd, wz],
-  ];
-  const oT: Array<[number, number, number]> = oB.map(([x, y, z]) => [x, y, z + hOuter]);
+  // Outer Citadel Rampart (orbit-safe)
+  const { isFront: outerFront } = drawPrism3D(
+    ctx,
+    proj,
+    wx,
+    wy,
+    wz,
+    wz + hOuter,
+    hw,
+    hd,
+    {
+      north: isLiberated ? '#6e1919' : '#293548',
+      east: isLiberated ? '#7f1d1d' : '#334155',
+      south: isLiberated ? '#b91c1c' : '#64748b',
+      west: isLiberated ? '#991b1b' : '#475569',
+      top: '#ebe3ca',
+      stroke: '#f59e0b',
+      topStroke: '#92400e',
+    },
+    1.3
+  );
 
-  fillPoly3D(ctx, proj, [oB[1], oB[2], oT[2], oT[1]], isLiberated ? '#7f1d1d' : '#334155', '#f59e0b', 1.2);
-  fillPoly3D(ctx, proj, [oB[3], oB[0], oT[0], oT[3]], isLiberated ? '#991b1b' : '#475569', '#f59e0b', 1.2);
-  fillPoly3D(ctx, proj, [oB[2], oB[3], oT[3], oT[2]], isLiberated ? '#b91c1c' : '#64748b', '#fde68a', 1.5);
-  fillPoly3D(ctx, proj, oT, '#ebe3ca', '#92400e', 1.4);
+  // Inner courtyard paving
+  fillPoly3D(
+    ctx,
+    proj,
+    [
+      [wx - hw * 0.78, wy - hd * 0.75, wz + hOuter + 0.05],
+      [wx + hw * 0.78, wy - hd * 0.75, wz + hOuter + 0.05],
+      [wx + hw * 0.78, wy + hd * 0.75, wz + hOuter + 0.05],
+      [wx - hw * 0.78, wy + hd * 0.75, wz + hOuter + 0.05],
+    ],
+    '#d8cea9',
+    '#a18852',
+    0.9
+  );
 
-  // Đoan Môn South Gate arch on Citadel front rampart
-  const gateB = proj(wx, wy + hd, wz);
-  const gateT = proj(wx, wy + hd, wz + hOuter * 0.72);
-  const gateH = Math.max(4, gateB.y - gateT.y);
-  const oPts = oB.map(([x, y, z]) => proj(x, y, z));
-  const spanPx = Math.max(16, Math.hypot(oPts[1].x - oPts[0].x, oPts[1].y - oPts[0].y));
-  const gw = clamp(spanPx * 0.11, 3.5, 11);
-  ctx.fillStyle = '#29201a';
-  ctx.beginPath();
-  ctx.moveTo(gateB.x - gw, gateB.y);
-  ctx.lineTo(gateB.x - gw, gateB.y - gateH * 0.65);
-  ctx.quadraticCurveTo(gateB.x, gateB.y - gateH * 1.15, gateB.x + gw, gateB.y - gateH * 0.65);
-  ctx.lineTo(gateB.x + gw, gateB.y);
-  ctx.closePath();
-  ctx.fill();
-
-  // Corner watchtower bastions
-  for (const [cx, cy] of [
-    [wx - hw * 0.9, wy - hd * 0.9],
-    [wx + hw * 0.9, wy - hd * 0.9],
-    [wx + hw * 0.9, wy + hd * 0.9],
-    [wx - hw * 0.9, wy + hd * 0.9],
-  ]) {
-    const bw = hw * 0.17;
-    const bh = hd * 0.17;
-    fillPoly3D(
-      ctx,
-      proj,
-      [
-        [cx - bw, cy - bh, wz + hOuter + hOuter * 0.32],
-        [cx + bw, cy - bh, wz + hOuter + hOuter * 0.32],
-        [cx + bw, cy + bh, wz + hOuter + hOuter * 0.32],
-        [cx - bw, cy + bh, wz + hOuter + hOuter * 0.32],
-      ],
-      '#fde68a',
-      '#78350f',
-      1
-    );
+  // Đoan Môn South Gate arch projected in 3D on South rampart face if visible
+  if (outerFront[2]) {
+    drawWallArchGate3D(ctx, proj, wx, wy + hd, wz, hw * 0.18, hOuter * 0.72);
   }
 
-  // Inner Dragon Terrace Keep (Điện Kính Thiên)
-  const kw = hw * 0.54;
-  const kd = hd * 0.48;
-  const kB: Array<[number, number, number]> = [
-    [wx - kw, wy - kd, wz + hOuter],
-    [wx + kw, wy - kd, wz + hOuter],
-    [wx + kw, wy + kd, wz + hOuter],
-    [wx - kw, wy + kd, wz + hOuter],
+  // Depth-sort the 4 Corner Watchtowers + Inner Dragon Keep so front bastions never disappear behind Keep
+  const kw = hw * 0.52;
+  const kd = hd * 0.46;
+  const bw = hw * 0.16;
+  const bh = hd * 0.16;
+  const bastionZTop = wz + hOuter * 1.44;
+
+  type CitadelSubPiece =
+    | { kind: 'bastion'; cx: number; cy: number; depth: number }
+    | { kind: 'keep'; depth: number };
+
+  const pieces: CitadelSubPiece[] = [
+    ...[
+      [wx - hw * 0.86, wy - hd * 0.86],
+      [wx + hw * 0.86, wy - hd * 0.86],
+      [wx + hw * 0.86, wy + hd * 0.86],
+      [wx - hw * 0.86, wy + hd * 0.86],
+    ].map(([cx, cy]) => ({
+      kind: 'bastion' as const,
+      cx,
+      cy,
+      depth: proj(cx, cy, wz + hOuter).depth,
+    })),
+    {
+      kind: 'keep' as const,
+      depth: proj(wx, wy, wz + hOuter).depth,
+    },
   ];
-  const kT: Array<[number, number, number]> = kB.map(([x, y]) => [x, y, wz + hInner]);
-  fillPoly3D(ctx, proj, [kB[1], kB[2], kT[2], kT[1]], isLiberated ? '#991b1b' : '#1e3a8a', '#fde68a', 1.2);
-  fillPoly3D(ctx, proj, [kB[2], kB[3], kT[3], kT[2]], isLiberated ? '#dc2626' : '#2563eb', '#fde68a', 1.3);
+  pieces.sort((a, b) => a.depth - b.depth);
 
-  // Curved Imperial Roof over Keep
-  const r0 = proj(wx - kw * 1.18, wy - kd * 1.12, wz + hInner);
-  const r1 = proj(wx + kw * 1.18, wy - kd * 1.12, wz + hInner);
-  const r2 = proj(wx + kw * 1.18, wy + kd * 1.12, wz + hInner);
-  const r3 = proj(wx - kw * 1.18, wy + kd * 1.12, wz + hInner);
-  const apexL = proj(wx - kw * 0.52, wy, wz + hRoof);
-  const apexR = proj(wx + kw * 0.52, wy, wz + hRoof);
+  let flagTopPt = proj(wx, wy, wz + hRoof + halfSpanWorld * 1.5);
 
-  ctx.fillStyle = isLiberated ? '#991b1b' : '#1e3a8a';
-  ctx.strokeStyle = '#fde68a';
-  ctx.lineWidth = 1.6;
-  ctx.beginPath();
-  ctx.moveTo(r3.x, r3.y);
-  ctx.lineTo(r2.x, r2.y);
-  ctx.lineTo(r1.x, r1.y);
-  ctx.lineTo(apexR.x, apexR.y);
-  ctx.lineTo(apexL.x, apexL.y);
-  ctx.lineTo(r0.x, r0.y);
-  ctx.closePath();
-  ctx.fill();
-  ctx.stroke();
+  for (const piece of pieces) {
+    if (piece.kind === 'bastion') {
+      drawPrism3D(
+        ctx,
+        proj,
+        piece.cx,
+        piece.cy,
+        wz + hOuter,
+        bastionZTop,
+        bw,
+        bh,
+        {
+          north: isLiberated ? '#7f1d1d' : '#334155',
+          east: isLiberated ? '#991b1b' : '#475569',
+          south: isLiberated ? '#b91c1c' : '#64748b',
+          west: isLiberated ? '#991b1b' : '#475569',
+          top: '#fde68a',
+          stroke: '#78350f',
+        },
+        0.95
+      );
+    } else {
+      // Inner Dragon Terrace Keep (Điện Kính Thiên)
+      drawPrism3D(
+        ctx,
+        proj,
+        wx,
+        wy,
+        wz + hOuter,
+        wz + hInner,
+        kw,
+        kd,
+        {
+          north: isLiberated ? '#7f1d1d' : '#172554',
+          east: isLiberated ? '#991b1b' : '#1e3a8a',
+          south: isLiberated ? '#dc2626' : '#2563eb',
+          west: isLiberated ? '#b91c1c' : '#1d4ed8',
+          top: isLiberated ? '#b91c1c' : '#1e3a8a',
+          stroke: '#fde68a',
+        },
+        1.15
+      );
 
-  // Golden roof ridge & victorious imperial banner
-  ctx.strokeStyle = '#fde68a';
-  ctx.lineWidth = 2.4;
-  ctx.beginPath();
-  ctx.moveTo(apexL.x, apexL.y);
-  ctx.lineTo(apexR.x, apexR.y);
-  ctx.stroke();
+      // 4-slope depth-sorted Curved Imperial Hip Roof
+      const r0: [number, number, number] = [wx - kw * 1.18, wy - kd * 1.12, wz + hInner];
+      const r1: [number, number, number] = [wx + kw * 1.18, wy - kd * 1.12, wz + hInner];
+      const r2: [number, number, number] = [wx + kw * 1.18, wy + kd * 1.12, wz + hInner];
+      const r3: [number, number, number] = [wx - kw * 1.18, wy + kd * 1.12, wz + hInner];
+      const aL: [number, number, number] = [wx - kw * 0.52, wy, wz + hRoof];
+      const aR: [number, number, number] = [wx + kw * 0.52, wy, wz + hRoof];
 
-  const flagBase = proj(wx, wy, wz + hRoof);
-  const flagTop = proj(wx, wy, wz + hRoof + halfSpanWorld * 1.55);
-  ctx.strokeStyle = '#fde68a';
-  ctx.lineWidth = 2.2;
-  ctx.beginPath();
-  ctx.moveTo(flagBase.x, flagBase.y);
-  ctx.lineTo(flagTop.x, flagTop.y);
-  ctx.stroke();
+      const roofFaces: Array<{ verts: Array<[number, number, number]>; fill: string; depth: number }> = [
+        {
+          verts: [r0, r1, aR, aL],
+          fill: isLiberated ? '#7f1d1d' : '#172554',
+          depth: proj(wx, wy - kd * 0.55, wz + (hInner + hRoof) * 0.5).depth,
+        },
+        {
+          verts: [r1, r2, aR],
+          fill: isLiberated ? '#991b1b' : '#1e3a8a',
+          depth: proj(wx + kw * 0.78, wy, wz + (hInner + hRoof) * 0.5).depth,
+        },
+        {
+          verts: [r3, r2, aR, aL],
+          fill: isLiberated ? '#b91c1c' : '#1d4ed8',
+          depth: proj(wx, wy + kd * 0.55, wz + (hInner + hRoof) * 0.5).depth,
+        },
+        {
+          verts: [r0, r3, aL],
+          fill: isLiberated ? '#991b1b' : '#1e40af',
+          depth: proj(wx - kw * 0.78, wy, wz + (hInner + hRoof) * 0.5).depth,
+        },
+      ];
+      roofFaces.sort((a, b) => a.depth - b.depth);
+      for (const rf of roofFaces) {
+        fillPoly3D(ctx, proj, rf.verts, rf.fill, '#fde68a', 1.35);
+      }
 
-  const wave = Math.sin(animPhase * 3.8) * 2.2 * sc;
-  ctx.fillStyle = isLiberated ? '#dc2626' : '#1e3a8a';
-  ctx.strokeStyle = '#fde68a';
-  ctx.lineWidth = 1.4;
-  ctx.beginPath();
-  ctx.moveTo(flagTop.x, flagTop.y);
-  ctx.lineTo(flagTop.x + 19 * sc, flagTop.y + 4.5 * sc + wave * 0.4);
-  ctx.lineTo(flagTop.x, flagTop.y + 10.5 * sc);
-  ctx.closePath();
-  ctx.fill();
-  ctx.stroke();
+      // Golden roof ridge & victorious imperial banner
+      const apexL = proj(...aL);
+      const apexR = proj(...aR);
+      ctx.strokeStyle = '#fde68a';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(apexL.x, apexL.y);
+      ctx.lineTo(apexR.x, apexR.y);
+      ctx.stroke();
 
-  if (showLabel) {
-    const lab = proj(wx, wy - hd, wz + hRoof + halfSpanWorld * 1.85);
+      const flagBase = proj(wx, wy, wz + hRoof);
+      flagTopPt = proj(wx, wy, wz + hRoof + halfSpanWorld * 1.5);
+      ctx.strokeStyle = '#fde68a';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(flagBase.x, flagBase.y);
+      ctx.lineTo(flagTopPt.x, flagTopPt.y);
+      ctx.stroke();
+
+      const wave = Math.sin(animPhase * 3.8) * 2.2 * sc;
+      ctx.fillStyle = isLiberated ? '#dc2626' : '#1e3a8a';
+      ctx.strokeStyle = '#fde68a';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(flagTopPt.x, flagTopPt.y);
+      ctx.lineTo(flagTopPt.x + 18 * sc, flagTopPt.y + 4.5 * sc + wave * 0.4);
+      ctx.lineTo(flagTopPt.x, flagTopPt.y + 10 * sc);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
+  }
+
+  if (showLabel && pendingLabels) {
+    const outerScreenPts = [
+      proj(wx - hw, wy - hd, wz),
+      proj(wx + hw, wy - hd, wz),
+      proj(wx + hw, wy + hd, wz),
+      proj(wx - hw, wy + hd, wz),
+      proj(wx - hw, wy - hd, wz + hOuter),
+      proj(wx + hw, wy - hd, wz + hOuter),
+      proj(wx + hw, wy + hd, wz + hOuter),
+      proj(wx - hw, wy + hd, wz + hOuter),
+      flagTopPt,
+    ];
+    const minScreenY = Math.min(...outerScreenPts.map((pt) => pt.y));
+    const maxScreenY = Math.max(...outerScreenPts.map((pt) => pt.y));
+    const minScreenX = Math.min(...outerScreenPts.map((pt) => pt.x));
+    const maxScreenX = Math.max(...outerScreenPts.map((pt) => pt.x));
     const title = locale === 'en' ? 'THANG LONG' : 'THĂNG LONG';
     const sub = isLiberated
       ? locale === 'en'
@@ -739,29 +1014,23 @@ export function drawImperialCitadel3D(
         ? '◈ IMPERIAL CITADEL · OBJECTIVE'
         : '◈ HOÀNG THÀNH · MỤC TIÊU';
 
-    const titlePx = Math.round(13.5 * sc);
-    ctx.font = `900 ${titlePx}px "Plus Jakarta Sans", sans-serif`;
-    const wTitle = ctx.measureText(title).width;
-    const subPx = Math.round(9.5 * sc);
-    ctx.font = `800 ${subPx}px "Plus Jakarta Sans", sans-serif`;
-    const wSub = ctx.measureText(sub).width;
-    const maxW = Math.max(wTitle, wSub) + 12;
-
-    tryReserveLabel(labelBoxes, lab.x, lab.y - 2, maxW, titlePx + subPx + 8, 'center');
-
-    ctx.textAlign = 'center';
-    ctx.lineWidth = 4.4;
-    ctx.strokeStyle = '#ffffff';
-    ctx.font = `900 ${titlePx}px "Plus Jakarta Sans", sans-serif`;
-    ctx.strokeText(title, lab.x, lab.y - 14 * sc);
-    ctx.fillStyle = isLiberated ? '#991b1b' : '#0f172a';
-    ctx.fillText(title, lab.x, lab.y - 14 * sc);
-
-    ctx.font = `800 ${subPx}px "Plus Jakarta Sans", sans-serif`;
-    ctx.lineWidth = 3.8;
-    ctx.strokeText(sub, lab.x, lab.y - 1 * sc);
-    ctx.fillStyle = isLiberated ? '#b91c1c' : '#334155';
-    ctx.fillText(sub, lab.x, lab.y - 1 * sc);
+    pendingLabels.push({
+      priority: 0,
+      kind: 'citadel',
+      x: flagTopPt.x,
+      y: minScreenY - 6 * sc,
+      text: title,
+      subText: sub,
+      color: isLiberated ? '#991b1b' : '#0f172a',
+      sc,
+      align: 'center',
+      force: true,
+      fallbacks: [
+        { x: ground.x, y: maxScreenY + 34 * sc, align: 'center' },
+        { x: maxScreenX + 14 * sc, y: ground.y, align: 'left' },
+        { x: minScreenX - 14 * sc, y: ground.y, align: 'right' },
+      ],
+    });
   }
   ctx.restore();
 }
@@ -776,7 +1045,7 @@ export function drawBridge3D(
   severed: boolean,
   label: string,
   showLabel: boolean,
-  labelBoxes: LabelBox[]
+  pendingLabels?: PendingObjectLabel[]
 ) {
   const hw = halfSpanWorld * 1.25;
   const p = proj(wx, wy, wz);
@@ -803,21 +1072,21 @@ export function drawBridge3D(
     ctx.lineTo(p.x - 5 * sc, p.y + 6 * sc);
     ctx.stroke();
   }
-  if (showLabel) {
-    const lab = proj(wx + hw * 0.9, wy, wz + halfSpanWorld * 0.95);
-    const fontPx = Math.round(9.5 * sc);
-    ctx.font = `700 ${fontPx}px "Plus Jakarta Sans", sans-serif`;
-    const tw = ctx.measureText(label).width;
-    const baseY = lab.y - 2 * sc;
-    const lx = lab.x + 10 * sc;
-    if (tryReserveLabel(labelBoxes, lx, baseY, tw + 8, fontPx + 4, 'left')) {
-      ctx.textAlign = 'left';
-      ctx.lineWidth = 3.2;
-      ctx.strokeStyle = '#ffffff';
-      ctx.strokeText(label, lx, baseY);
-      ctx.fillStyle = severed ? '#991b1b' : '#334155';
-      ctx.fillText(label, lx, baseY);
-    }
+  if (showLabel && pendingLabels) {
+    const lab = proj(wx, wy, wz + halfSpanWorld * 0.95);
+    pendingLabels.push({
+      priority: 3,
+      kind: 'bridge',
+      x: lab.x + 12 * sc,
+      y: lab.y - 4 * sc,
+      text: label,
+      color: severed ? '#991b1b' : '#334155',
+      sc,
+      align: 'left',
+      fallbacks: [
+        { x: lab.x - 12 * sc, y: lab.y - 4 * sc, align: 'right' },
+      ],
+    });
   }
   ctx.restore();
 }
@@ -832,7 +1101,8 @@ export function drawArticulatedSquad3D(
   isSelected: boolean,
   mode: MapScaleMode,
   zoom: number,
-  animPhase: number
+  animPhase: number,
+  stateLabelBoxes?: LabelBox[]
 ): { unitId: string; x: number; y: number; r: number } {
   const center = proj(wx, wy, wz);
   const sc = center.s * 0.88;
@@ -966,12 +1236,29 @@ export function drawArticulatedSquad3D(
   if (isSelected || ((mode === 'tactical' || zoom >= 2.8) && unit.state !== 'HOLD')) {
     const stateMeta = UNIT_STATE_META[unit.state];
     const stateText = `${stateMeta.symbol} ${unit.state}`;
-    ctx.font = `700 ${Math.max(8, Math.round(8.5 * sc))}px "Plus Jakarta Sans", sans-serif`;
-    ctx.lineWidth = 3;
-    ctx.strokeStyle = '#ffffff';
-    ctx.strokeText(stateText, center.x, center.y + 13.5 * sc);
-    ctx.fillStyle = isTaySon ? '#7f1d1d' : '#1e3a8a';
-    ctx.fillText(stateText, center.x, center.y + 13.5 * sc);
+    const fontPx = Math.max(8, Math.round(8.5 * sc));
+    ctx.font = `700 ${fontPx}px "Plus Jakarta Sans", sans-serif`;
+    const stW = ctx.measureText(stateText).width;
+    const stY = center.y + 13.5 * sc;
+    const canDrawState =
+      !stateLabelBoxes ||
+      isSelected ||
+      tryReserveLabel(stateLabelBoxes, center.x, stY + 2, stW + 6, fontPx + 3, 'center');
+    if (canDrawState) {
+      if (stateLabelBoxes && isSelected) {
+        stateLabelBoxes.push({
+          x1: center.x - (stW + 6) / 2,
+          y1: stY - fontPx,
+          x2: center.x + (stW + 6) / 2,
+          y2: stY + 4,
+        });
+      }
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#ffffff';
+      ctx.strokeText(stateText, center.x, stY);
+      ctx.fillStyle = isTaySon ? '#7f1d1d' : '#1e3a8a';
+      ctx.fillText(stateText, center.x, stY);
+    }
   }
 
   ctx.restore();
@@ -983,7 +1270,22 @@ export function drawArticulatedSquad3D(
   };
 }
 
-export function drawScenarioObjectsAndLabels3D(
+export interface PendingPlaceLabel {
+  priority: number;
+  x: number;
+  y: number;
+  text: string;
+  isMajor: boolean;
+  sc: number;
+  align: CanvasTextAlign;
+}
+
+export interface ScenarioLabelLayerData {
+  pendingLabels: PendingObjectLabel[];
+  pendingPlaceLabels: PendingPlaceLabel[];
+}
+
+export function drawScenarioObjects3D(
   ctx: CanvasRenderingContext2D,
   scenario: CampaignScenario,
   snap: SimulationSnapshot,
@@ -994,14 +1296,16 @@ export function drawScenarioObjectsAndLabels3D(
   locale: Locale,
   terrainZ: TerrainZFn,
   proj: Project3DFn,
-  animPhase: number,
-  preReservedBoxes: LabelBox[] = []
-) {
+  animPhase: number
+): ScenarioLabelLayerData {
   const showTacticalForts = mode === 'tactical' || zoom >= 2.6;
-  // Realistic architectural scale relative to geographic distances so forts never collide
-  const fortHalfWorld = mode === 'overview' ? vb.w * 0.0155 : vb.w * 0.0135;
+  const effectiveSpan = vb.w / Math.max(1, zoom);
+  // When tactical forts are active (Tactical View OR zoomed-in Overview), cap architectural footprint in CRS world units
+  // so nearby sites (Thang Long, Khuong Thuong, Nhi Ha, Ngoc Hoi, Dai Ang) never bloat or intersect!
+  const fortHalfWorld = showTacticalForts
+    ? clamp(effectiveSpan * 0.0135, 1.32, 1.75)
+    : clamp(effectiveSpan * 0.0115, 2.2, 9.2);
 
-  // Exclude EVERY location that already has a 3D tactical_object so we never draw duplicate labels!
   const TACTICAL_FORT_LOCATION_IDS = new Set([
     'gian_khau',
     'nhat_tao',
@@ -1023,9 +1327,10 @@ export function drawScenarioObjectsAndLabels3D(
     'thang_long',
   ]);
 
-  const labelBoxes: LabelBox[] = [...preReservedBoxes];
+  const pendingLabels: PendingObjectLabel[] = [];
+  const pendingPlaceLabels: PendingPlaceLabel[] = [];
 
-  // 1. Tactical Objects (Citadel, Forts, Camps, Bridges) sorted back-to-front by 3D depth
+  // PASS 1: Render all 3D geometry (Citadel, Forts, Bridges, Camps) sorted back-to-front by 3D depth
   const objs = snap.tactical_objects
     .map((item: DerivedTacticalObjectSnapshot) => {
       const w = projectCoord(item.object.coord);
@@ -1036,7 +1341,6 @@ export function drawScenarioObjectsAndLabels3D(
     .filter(({ w }) => w.x >= vb.x && w.x <= vb.x + vb.w && w.y >= vb.y && w.y <= vb.y + vb.h)
     .sort((a, b) => a.depth - b.depth);
 
-  // Draw Citadel & Forts geometry first; reserve Thang Long & primary forts labels with highest priority
   for (const { object, status, w, wz } of objs) {
     if (object.category === 'citadel') {
       drawImperialCitadel3D(
@@ -1045,12 +1349,12 @@ export function drawScenarioObjectsAndLabels3D(
         w.x,
         w.y,
         wz,
-        fortHalfWorld * (mode === 'overview' ? 1.32 : 1.18),
+        fortHalfWorld * (showTacticalForts ? 1.15 : 1.24),
         snap.thang_long_status === 'tay_son_liberated',
         locale,
         animPhase,
         vis.labels,
-        labelBoxes
+        pendingLabels
       );
       continue;
     }
@@ -1068,7 +1372,7 @@ export function drawScenarioObjectsAndLabels3D(
         status,
         animPhase,
         vis.labels,
-        labelBoxes
+        pendingLabels
       );
       continue;
     }
@@ -1085,7 +1389,7 @@ export function drawScenarioObjectsAndLabels3D(
         status === 'severed',
         t(object.name, locale),
         vis.labels,
-        labelBoxes
+        pendingLabels
       );
       continue;
     }
@@ -1104,75 +1408,187 @@ export function drawScenarioObjectsAndLabels3D(
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
+      ctx.restore();
 
       if (vis.labels) {
-        const labText = t(object.name, locale);
-        const fontPx = Math.round(9.5 * sc);
-        ctx.font = `700 ${fontPx}px "Plus Jakarta Sans", sans-serif`;
-        const tw = ctx.measureText(labText).width;
-        const baseY = p.y - 14 * sc;
-        if (tryReserveLabel(labelBoxes, p.x, baseY, tw + 8, fontPx + 4, 'center')) {
-          ctx.textAlign = 'center';
-          ctx.lineWidth = 3;
-          ctx.strokeStyle = '#ffffff';
-          ctx.strokeText(labText, p.x, baseY);
-          ctx.fillStyle = '#78350f';
-          ctx.fillText(labText, p.x, baseY);
-        }
+        pendingLabels.push({
+          priority: 3,
+          kind: 'camp',
+          x: p.x,
+          y: p.y - 14 * sc,
+          text: t(object.name, locale),
+          color: '#78350f',
+          sc,
+          align: 'center',
+        });
       }
-      ctx.restore();
     }
   }
 
-  // 2. Key Geographic Locations & City Pins (with collision guard so labels never overlap)
-  if (vis.labels) {
-    for (const place of scenario.locations) {
-      if (place.is_primary_landmark) continue;
-      if (!showTacticalForts && !OVERVIEW_PLACE_IDS.has(place.location_id)) continue;
-      if (showTacticalForts && TACTICAL_FORT_LOCATION_IDS.has(place.location_id)) continue;
-      if (mode === 'tactical' && OVERVIEW_PLACE_IDS.has(place.location_id) && place.location_id !== 'tam_diep') {
-        continue;
-      }
+  // Location pins (rendered under squads and labels)
+  for (const place of scenario.locations) {
+    if (place.is_primary_landmark) continue;
+    if (!showTacticalForts && !OVERVIEW_PLACE_IDS.has(place.location_id)) continue;
+    if (showTacticalForts && TACTICAL_FORT_LOCATION_IDS.has(place.location_id)) continue;
+    if (mode === 'tactical' && OVERVIEW_PLACE_IDS.has(place.location_id) && place.location_id !== 'tam_diep') {
+      continue;
+    }
 
-      const w = projectCoord(place.coord);
-      if (w.x < vb.x || w.x > vb.x + vb.w || w.y < vb.y || w.y > vb.y + vb.h) continue;
-      const p = proj(w.x, w.y, terrainZ(w.x, w.y) + 0.5);
-      const sc = p.s;
-      const isMajor = OVERVIEW_PLACE_IDS.has(place.location_id);
+    const w = projectCoord(place.coord);
+    if (w.x < vb.x || w.x > vb.x + vb.w || w.y < vb.y || w.y > vb.y + vb.h) continue;
+    const p = proj(w.x, w.y, terrainZ(w.x, w.y) + 0.5);
+    const sc = p.s;
+    const isMajor = OVERVIEW_PLACE_IDS.has(place.location_id);
 
-      ctx.save();
-      ctx.fillStyle = '#fffbeb';
-      ctx.strokeStyle = '#475569';
-      ctx.lineWidth = 1.6;
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, (isMajor ? 5.2 : 3.8) * sc, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = '#991b1b';
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, (isMajor ? 2.2 : 1.5) * sc, 0, Math.PI * 2);
-      ctx.fill();
+    ctx.save();
+    ctx.fillStyle = '#fffbeb';
+    ctx.strokeStyle = '#475569';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, (isMajor ? 5.2 : 3.8) * sc, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#991b1b';
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, (isMajor ? 2.2 : 1.5) * sc, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
 
-      const fontPx = Math.round((isMajor ? 11.5 : 10) * sc);
-      ctx.font = `${isMajor ? '800' : '700'} ${fontPx}px "Plus Jakarta Sans", sans-serif`;
+    if (vis.labels) {
       const align: CanvasTextAlign = place.label_anchor === 'left' ? 'right' : 'left';
       const dx = place.label_anchor === 'left' ? -8 * sc : 8 * sc;
-      const label = `${t(place.name, locale)}${place.certainty !== 'confirmed' ? ' *' : ''}`;
-      const tw = ctx.measureText(label).width;
-      const baseY = p.y + 3 * sc;
+      pendingPlaceLabels.push({
+        priority: isMajor ? 1 : 4,
+        x: p.x + dx,
+        y: p.y + 3 * sc,
+        text: `${t(place.name, locale)}${place.certainty !== 'confirmed' ? ' *' : ''}`,
+        isMajor,
+        sc,
+        align,
+      });
+    }
+  }
 
-      if (tryReserveLabel(labelBoxes, p.x + dx, baseY, tw + 6, fontPx + 4, align)) {
-        ctx.textAlign = align;
+  return { pendingLabels, pendingPlaceLabels };
+}
+
+/**
+ * Top-layer prioritized label overlay pass: draws AFTER all 3D buildings AND squad
+ * figures so no roof, wall, or soldier sprite ever hides Thang Long or fort names, while
+ * preReservedBoxes keeps labels clear of unit commander badges.
+ */
+export function drawScenarioLabelsOverlay3D(
+  ctx: CanvasRenderingContext2D,
+  layerData: ScenarioLabelLayerData,
+  snap: SimulationSnapshot,
+  vis: LayerVisibility,
+  preReservedBoxes: LabelBox[] = [],
+  viewportWidth = 1200
+) {
+  if (!vis.labels) return;
+  const labelBoxes: LabelBox[] = [...preReservedBoxes];
+
+  type UnifiedLabel =
+    | { tag: 'obj'; item: PendingObjectLabel }
+    | { tag: 'place'; item: PendingPlaceLabel };
+
+  const allLabels: UnifiedLabel[] = [
+    ...layerData.pendingLabels.map((item) => ({ tag: 'obj' as const, item })),
+    ...layerData.pendingPlaceLabels.map((item) => ({ tag: 'place' as const, item })),
+  ].sort((a, b) => a.item.priority - b.item.priority);
+
+  for (const entry of allLabels) {
+    if (entry.tag === 'obj') {
+      const lab = entry.item;
+      ctx.save();
+      if (lab.kind === 'citadel' && lab.subText) {
+        const titlePx = Math.round(13.5 * lab.sc);
+        ctx.font = `900 ${titlePx}px "Plus Jakarta Sans", sans-serif`;
+        const wTitle = ctx.measureText(lab.text).width;
+        const subPx = Math.round(9.5 * lab.sc);
+        ctx.font = `800 ${subPx}px "Plus Jakarta Sans", sans-serif`;
+        const wSub = ctx.measureText(lab.subText).width;
+        const maxW = Math.max(wTitle, wSub) + 12;
+
+        const candidates = [
+          { x: lab.x, y: lab.y, align: 'center' as CanvasTextAlign },
+          ...(lab.fallbacks ?? []),
+        ];
+        let chosen = candidates[0];
+        let placed = false;
+        for (const cand of candidates) {
+          const cx = clampLabelAnchorX(cand.x, maxW, cand.align, viewportWidth);
+          if (tryReserveLabel(labelBoxes, cx, cand.y - 2, maxW, titlePx + subPx + 8, cand.align)) {
+            chosen = { x: cx, y: cand.y, align: cand.align };
+            placed = true;
+            break;
+          }
+        }
+        if (!placed) {
+          const cx = clampLabelAnchorX(chosen.x, maxW, chosen.align, viewportWidth);
+          chosen = { x: cx, y: chosen.y, align: chosen.align };
+          labelBoxes.push({
+            x1: cx - maxW / 2,
+            y1: chosen.y - titlePx - subPx - 10,
+            x2: cx + maxW / 2,
+            y2: chosen.y + 3,
+          });
+        }
+
+        ctx.textAlign = chosen.align;
+        ctx.lineWidth = 4.4;
+        ctx.strokeStyle = '#ffffff';
+        ctx.font = `900 ${titlePx}px "Plus Jakarta Sans", sans-serif`;
+        ctx.strokeText(lab.text, chosen.x, chosen.y - 14 * lab.sc);
+        ctx.fillStyle = lab.color;
+        ctx.fillText(lab.text, chosen.x, chosen.y - 14 * lab.sc);
+
+        ctx.font = `800 ${subPx}px "Plus Jakarta Sans", sans-serif`;
+        ctx.lineWidth = 3.8;
+        ctx.strokeText(lab.subText, chosen.x, chosen.y - 1 * lab.sc);
+        ctx.fillStyle = snap.thang_long_status === 'tay_son_liberated' ? '#b91c1c' : '#334155';
+        ctx.fillText(lab.subText, chosen.x, chosen.y - 1 * lab.sc);
+      } else {
+        const isFort = lab.kind === 'fort';
+        const fontPx = Math.round((isFort ? 11 : 9.5) * lab.sc);
+        ctx.font = `${isFort ? '800' : '700'} ${fontPx}px "Plus Jakarta Sans", sans-serif`;
+        const tw = ctx.measureText(lab.text).width;
+        const candidates = [
+          { x: lab.x, y: lab.y, align: lab.align },
+          ...(lab.fallbacks ?? []),
+        ];
+        for (const cand of candidates) {
+          const drawX = clampLabelAnchorX(cand.x, tw + 8, cand.align, viewportWidth);
+          if (tryReserveLabel(labelBoxes, drawX, cand.y, tw + 8, fontPx + 4, cand.align)) {
+            ctx.textAlign = cand.align;
+            ctx.lineWidth = isFort ? 3.8 : 3.2;
+            ctx.strokeStyle = '#fffdf7';
+            ctx.strokeText(lab.text, drawX, cand.y);
+            ctx.fillStyle = lab.color;
+            ctx.fillText(lab.text, drawX, cand.y);
+            break;
+          }
+        }
+      }
+      ctx.restore();
+    } else {
+      const pl = entry.item;
+      ctx.save();
+      const fontPx = Math.round((pl.isMajor ? 11.5 : 10) * pl.sc);
+      ctx.font = `${pl.isMajor ? '800' : '700'} ${fontPx}px "Plus Jakarta Sans", sans-serif`;
+      const tw = ctx.measureText(pl.text).width;
+      const drawX = clampLabelAnchorX(pl.x, tw + 6, pl.align, viewportWidth);
+      if (tryReserveLabel(labelBoxes, drawX, pl.y, tw + 6, fontPx + 4, pl.align)) {
+        ctx.textAlign = pl.align;
         ctx.lineWidth = 3.5;
         ctx.strokeStyle = '#ffffff';
-        ctx.strokeText(label, p.x + dx, baseY);
+        ctx.strokeText(pl.text, drawX, pl.y);
         ctx.fillStyle = '#1e293b';
-        ctx.fillText(label, p.x + dx, baseY);
+        ctx.fillText(pl.text, drawX, pl.y);
       }
       ctx.restore();
     }
   }
 
   void WORLD_UNITS_PER_KM;
-  void clamp;
 }

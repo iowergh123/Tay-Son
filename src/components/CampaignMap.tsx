@@ -55,7 +55,7 @@ const DEFAULT_TACTICAL_BOUNDS = {
 function computeNiceScaleKm(viewBoxWidthWorld: number): { km: number; worldLen: number } {
   const totalKm = viewBoxWidthWorld / WORLD_UNITS_PER_KM;
   const targetKm = totalKm * 0.16;
-  const steps = [1, 2, 5, 10, 20, 25, 50, 100, 150, 200];
+  const steps = [0.5, 1, 2, 5, 10, 20, 25, 50, 100, 150, 200];
   let best = steps[0];
   for (const s of steps) {
     if (s <= targetKm * 1.25) best = s;
@@ -208,7 +208,7 @@ export const CampaignMap: React.FC<CampaignMapProps> = ({
   }, []);
 
   // Uniform scale factor keeping symbols/strokes crisp in CSS pixels across Overview and Tactical zoom
-  const s = Math.max(0.04, Math.min(1.8, viewBox.w / 860));
+  const s = Math.max(0.01, Math.min(1.8, viewBox.w / 860));
   const isTacticalZoom = scaleMode === 'tactical' || viewBox.w < 360;
 
   const scaleBar = useMemo(() => computeNiceScaleKm(viewBox.w), [viewBox.w]);
@@ -226,7 +226,7 @@ export const CampaignMap: React.FC<CampaignMapProps> = ({
 
   function zoomBy(factor: number, centerWorldX = viewBox.x + viewBox.w / 2, centerWorldY = viewBox.y + viewBox.h / 2) {
     cancelCameraTween();
-    const minW = 28;
+    const minW = 9.3;
     const maxW = 1400;
     const nextW = Math.max(minW, Math.min(maxW, viewBox.w * factor));
     const nextH = nextW / stageAspect;
